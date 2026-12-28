@@ -25,6 +25,8 @@ uv run careerops doctor
 uv run careerops source && uv run careerops fit
 uv run careerops web                           # dashboard on 127.0.0.1:8787
 ```
+Fastest start: open this repo in Claude Code and paste the prompt in `MASTER_PROMPT.md`. It sets everything up and runs it for you.
+
 Edit `config/search.yaml` for your target roles, locations, fit bar and per-company cap.
 
 ## Important
