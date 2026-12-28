@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head><title>Apply - Acme (transcripts, FIX 7)</title></head>
+<body>
+  <h1>Apply to Acme</h1>
+  <!--
+    Regression fixture for FIX 7 (_driver.py _fill_transcript_files): the ONE
+    configured `config.transcript_path()` file is the applicant's GRADUATE
+    (Example State M.S.) transcript. It must be uploaded to the generic
+    "Graduate Transcript" field below, but NEVER to the "Undergraduate
+    Transcript" field -- uploading the wrong credential's transcript into
+    that field would misrepresent it.
+  -->
+  <form id="app_form">
+    <div class="field">
+      <label for="first_name">First Name *</label>
+      <input type="text" id="first_name" name="first_name" required>
+    </div>
+
+    <div class="field">
+      <label>Undergraduate Transcript</label>
+      <input type="file" id="undergrad_transcript" name="undergrad_transcript">
+    </div>
+
+    <div class="field">
+      <label>Graduate Transcript</label>
+      <input type="file" id="grad_transcript" name="grad_transcript">
+    </div>
+
+    <div class="field">
+      <label for="resume">Resume/CV *</label>
+      <input type="file" id="resume" name="resume" required>
+    </div>
+
+    <button type="submit">Submit Application</button>
+  </form>
+</body>
+</html>

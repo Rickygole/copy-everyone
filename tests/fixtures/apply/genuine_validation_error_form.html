@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head><title>Apply - Validation Error</title></head>
+<body>
+  <form id="application_form" onsubmit="return showError(event)">
+    <div class="field">
+      <label for="first_name">First Name *</label>
+      <input type="text" id="first_name" name="first_name" required>
+    </div>
+    <div class="field">
+      <label for="last_name">Last Name *</label>
+      <input type="text" id="last_name" name="last_name" required>
+    </div>
+    <div class="field">
+      <label for="email">Email *</label>
+      <input type="email" id="email" name="email" required>
+    </div>
+    <div class="field">
+      <label for="resume">Resume/CV *</label>
+      <input type="file" id="resume" name="resume" required>
+    </div>
+    <button type="submit" id="submit_app">Submit Application</button>
+  </form>
+
+  <!-- A genuine server-side rejection (not a code step): the ATS re-renders
+       the same page with a real inline error, even though every field was
+       filled before submit. Must still be reported as 'failed'. -->
+  <div id="server_error" style="display:none" role="alert" class="form-error">
+    Please enter your email address.
+  </div>
+
+  <script>
+    function showError(e) {
+      e.preventDefault();
+      document.getElementById('server_error').style.display = 'block';
+      return false;
+    }
+  </script>
+</body>
+</html>

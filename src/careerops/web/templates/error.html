@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ status }}{% endblock %}
+{% block main %}
+<div class="narrow">
+<h1>{% if status == 404 %}Not found{% elif status == 403 %}Refused{% else %}Something went wrong{% endif %}</h1>
+<p class="measure">{{ message }}</p>
+<p><a href="/">Back to the board</a></p>
+</div>
+{% endblock %}

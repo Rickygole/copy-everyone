@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head><title>Apply - Lever Submit Stuck Disabled</title></head>
+<body>
+  <!-- Every required control already carries a real, satisfying value (so
+       neither the pre-existing `missing`-fields gate nor the deterministic
+       validation-error gate fires first) -- but the submit button is
+       PERMANENTLY `disabled`, with NO enabling script at all: a genuinely
+       unsatisfiable/broken submit gate (e.g. a Lever bug, or one more
+       required control this driver doesn't yet know how to satisfy).
+       Proves the driver waits, then ABSTAINS to needs_human instead of
+       force-clicking a disabled control (which is what previously surfaced
+       as the opaque "submit click failed: TimeoutError" incident). -->
+  <form id="application-form" action="thanks.html" method="get">
+    <li class="application-question">
+      <label>
+        <div class="application-label">Full name<span class="required">✱</span></div>
+        <div class="application-field"><input type="text" data-qa="name-input" name="name" value="Jane Doe" required></div>
+      </label>
+    </li>
+    <li class="application-question">
+      <label>
+        <div class="application-label">Email<span class="required">✱</span></div>
+        <div class="application-field"><input type="email" name="email" value="jane@example.com" required></div>
+      </label>
+    </li>
+    <li class="application-question">
+      <label>
+        <div class="application-label">Resume/CV<span class="required">✱</span></div>
+        <div class="application-field"><input type="file" name="resume" required></div>
+      </label>
+    </li>
+
+    <button type="submit" data-qa="btn-submit" disabled>Submit application</button>
+  </form>
+</body>
+</html>

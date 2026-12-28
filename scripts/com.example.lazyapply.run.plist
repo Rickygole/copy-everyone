@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  launchd template: daily careerops pipeline run (DRY-RUN by default).
+
+  Install:
+    1. Edit the two __REPO__ paths below to your absolute repo path
+       (e.g. /Users/YOUR_USER/lazy-apply).
+    2. cp scripts/com.example.lazyapply.run.plist ~/Library/LaunchAgents/
+    3. launchctl load -w ~/Library/LaunchAgents/com.example.lazyapply.run.plist
+    4. To go LIVE later, change the ProgramArguments '--dry-run' to '--live'
+       AND set CAREEROPS_ALLOW_LIVE_SUBMIT=true in .env. Until then it never submits.
+
+  Runs every day at 07:00 local time.
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.example.lazyapply.run</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <string>-lc</string>
+        <string>export PATH="$HOME/.local/bin:$PATH"; cd __REPO__ &amp;&amp; uv run careerops run --dry-run</string>
+    </array>
+
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Hour</key><integer>7</integer>
+        <key>Minute</key><integer>0</integer>
+    </dict>
+
+    <key>RunAtLoad</key>
+    <false/>
+
+    <key>StandardOutPath</key>
+    <string>__REPO__/data/logs/run.out.log</string>
+    <key>StandardErrorPath</key>
+    <string>__REPO__/data/logs/run.err.log</string>
+
+    <key>WorkingDirectory</key>
+    <string>__REPO__</string>
+</dict>
+</plist>

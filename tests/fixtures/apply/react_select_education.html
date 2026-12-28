@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html>
+<head><title>Apply - Acme (education react-selects)</title></head>
+<body>
+  <h1>Apply to Acme (education)</h1>
+  <!--
+    Reproduces BUG 2: the Education dropdowns (School / Degree / Discipline) are
+    async / type-ahead react-selects (like Greenhouse #school--0 / #degree--0 /
+    #discipline--0). They are OPTIONAL (no aria-required). The old filler typed a
+    poor query and clicked the FIRST returned option, fabricating education
+    ("Adams State University", "Associate's Degree", "Accounting").
+
+    Two behaviours per select, chosen by data-mode:
+      * "all"   -> the server always returns the SAME fixed list regardless of the
+                   query (options ARE present but none is the real school). The
+                   truthful filler must reject every option and leave it BLANK.
+      * "match" -> substring-filtered like a real autocomplete; when the real
+                   value is typed the matching option appears and is committed.
+  -->
+  <form id="app_form">
+    <!-- School whose server list NEVER contains the real school -> must be BLANK -->
+    <div class="select__container" data-field="school0" data-async="true" data-mode="all">
+      <label class="select__label" id="school0-label">School</label>
+      <div class="select__control">
+        <div class="select__placeholder">Start typing...</div>
+        <input class="select__input" role="combobox" id="school--0"
+               aria-label="school0-label" autocomplete="off" type="text">
+      </div>
+      <div class="select__menu" style="display:none"></div>
+    </div>
+
+    <!-- School whose list DOES contain "Example State University" (NOT first) ->
+         the truthful filler must pick Example State, never the first option -->
+    <div class="select__container" data-field="school1" data-async="true" data-mode="all">
+      <label class="select__label" id="school1-label">School</label>
+      <div class="select__control">
+        <div class="select__placeholder">Start typing...</div>
+        <input class="select__input" role="combobox" id="school--1"
+               aria-label="school1-label" autocomplete="off" type="text">
+      </div>
+      <div class="select__menu" style="display:none"></div>
+    </div>
+
+    <!-- Degree list contains "Master of Science" (NOT first; the first option is
+         the old fabricated "Associate's Degree") -> must pick Master, never first -->
+    <div class="select__container" data-field="degree0" data-async="true" data-mode="all">
+      <label class="select__label" id="degree0-label">Degree</label>
+      <div class="select__control">
+        <div class="select__placeholder">Start typing...</div>
+        <input class="select__input" role="combobox" id="degree--0"
+               aria-label="degree0-label" autocomplete="off" type="text">
+      </div>
+      <div class="select__menu" style="display:none"></div>
+    </div>
+
+    <!-- Discipline list is only decoys (incl. the old fabricated "Accounting")
+         -> must be BLANK, never a wrong guess -->
+    <div class="select__container" data-field="discipline0" data-async="true" data-mode="all">
+      <label class="select__label" id="discipline0-label">Discipline</label>
+      <div class="select__control">
+        <div class="select__placeholder">Start typing...</div>
+        <input class="select__input" role="combobox" id="discipline--0"
+               aria-label="discipline0-label" autocomplete="off" type="text">
+      </div>
+      <div class="select__menu" style="display:none"></div>
+    </div>
+
+    <button type="submit">Submit Application</button>
+  </form>
+
+  <script>
+    var DATA = {
+      // "all" mode: returned wholesale, none is Example State/Caldwell.
+      "school--0": ["Adams State University", "Boston College", "Chico State University"],
+      // "all" mode: the real school is present but NOT first (first is a decoy).
+      "school--1": ["Adams State University", "Example State University", "Boston College"],
+      "degree--0": ["Associate's Degree", "Master of Science", "Bachelor of Arts",
+                    "Certificate"],
+      // "all" mode decoys incl. the old fabricated "Accounting".
+      "discipline--0": ["Accounting", "Marketing", "Nursing"]
+    };
+
+    function makeOption(menu, container, text, idx) {
+      var div = document.createElement('div');
+      div.className = 'select__option' + (idx === 0 ? ' select__option--is-focused' : '');
+      div.textContent = text;
+      div.addEventListener('mousedown', function (e) { e.preventDefault(); select(container, text); });
+      menu.appendChild(div);
+    }
+
+    function renderAsync(container) {
+      var input = container.querySelector('.select__input');
+      var menu = container.querySelector('.select__menu');
+      var mode = container.getAttribute('data-mode');
+      menu.innerHTML = '';
+      var q = (input.value || '').trim().toLowerCase();
+      if (!q) return;
+      var token = (container._token = (container._token || 0) + 1);
+      setTimeout(function () {
+        if (container._token !== token) return;
+        var all = DATA[input.id] || [];
+        var opts = (mode === 'all') ? all.slice() : all.filter(function (o) {
+          return o.toLowerCase().indexOf(q) !== -1;
+        });
+        menu.innerHTML = '';
+        opts.forEach(function (o, i) { makeOption(menu, container, o, i); });
+      }, 300);
+    }
+
+    function select(container, value) {
+      var control = container.querySelector('.select__control');
+      var input = container.querySelector('.select__input');
+      var sv = control.querySelector('.select__single-value');
+      if (!sv) {
+        sv = document.createElement('div');
+        sv.className = 'select__single-value';
+        control.insertBefore(sv, input);
+      }
+      sv.textContent = value;
+      var ph = control.querySelector('.select__placeholder');
+      if (ph) ph.style.display = 'none';
+      input.value = '';
+      container.querySelector('.select__menu').style.display = 'none';
+    }
+
+    document.querySelectorAll('.select__container').forEach(function (container) {
+      var control = container.querySelector('.select__control');
+      var input = container.querySelector('.select__input');
+      function open() { container.querySelector('.select__menu').style.display = 'block'; }
+      control.addEventListener('click', function () { open(); input.focus(); });
+      input.addEventListener('focus', open);
+      input.addEventListener('input', function () { open(); renderAsync(container); });
+      input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          var first = container.querySelector('.select__menu .select__option');
+          if (first) select(container, first.textContent);
+        } else if (e.key === 'Escape') {
+          container.querySelector('.select__menu').style.display = 'none';
+        }
+      });
+    });
+  </script>
+</body>
+</html>

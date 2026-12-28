@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head><title>Apply - Cohere (Ashby phone)</title></head>
+<body>
+  <h1>Apply — Ashby-style form</h1>
+  <!--
+    Reproduces the real Ashby (jobs.ashbyhq.com/cohere) phone control that the
+    dry-run reported as "required fields still empty: Phone Number".
+    From the live DOM: it is a PLAIN <input type="tel"> (NOT an intl-tel widget)
+    whose id/name is a UUID and is associated by a sibling <label for="<uuid>">.
+    Crucially the UUID here STARTS WITH A DIGIT ("6c28351c-...") — exactly like the
+    real "Lead Data Scientist" form — so the old bare `#6c28...` CSS selector was
+    INVALID and the field could never be located or filled. `[id="..."]` fixes it.
+  -->
+  <form id="app_form">
+    <div class="ashby-application-form-field-entry">
+      <label class="ashby-application-form-question-title" for="a1b2c3d4-e5f6-4a7b-8c9d-000000000001">First Name</label>
+      <input type="text" id="a1b2c3d4-e5f6-4a7b-8c9d-000000000001"
+             name="a1b2c3d4-e5f6-4a7b-8c9d-000000000001" required>
+    </div>
+    <div class="ashby-application-form-field-entry">
+      <label class="ashby-application-form-question-title" for="a1b2c3d4-e5f6-4a7b-8c9d-000000000002">Email</label>
+      <input type="email" id="a1b2c3d4-e5f6-4a7b-8c9d-000000000002"
+             name="a1b2c3d4-e5f6-4a7b-8c9d-000000000002" required>
+    </div>
+    <!-- Phone: id STARTS WITH A DIGIT, just like the real Ashby form. -->
+    <div class="ashby-application-form-field-entry">
+      <label class="ashby-application-form-question-title" for="6c28351c-b651-4067-b89b-e120312fe193">Phone Number</label>
+      <input type="tel" placeholder="1-415-555-1234..."
+             id="6c28351c-b651-4067-b89b-e120312fe193"
+             name="6c28351c-b651-4067-b89b-e120312fe193" required>
+    </div>
+    <div class="ashby-application-form-field-entry">
+      <label class="ashby-application-form-question-title" for="a1b2c3d4-e5f6-4a7b-8c9d-000000000003">Resume</label>
+      <input type="file" id="a1b2c3d4-e5f6-4a7b-8c9d-000000000003"
+             name="a1b2c3d4-e5f6-4a7b-8c9d-000000000003" required>
+    </div>
+
+    <div id="errbox"></div>
+    <button type="submit">Submit Application</button>
+  </form>
+
+  <script>
+    document.getElementById('app_form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var missing = [];
+      function req(id, name) {
+        var el = document.getElementById(id);
+        var ok = (el.type === 'file') ? el.files.length > 0 : el.value.trim();
+        if (!ok) missing.push(name);
+      }
+      req('a1b2c3d4-e5f6-4a7b-8c9d-000000000001', 'First Name');
+      req('a1b2c3d4-e5f6-4a7b-8c9d-000000000002', 'Email');
+      req('6c28351c-b651-4067-b89b-e120312fe193', 'Phone Number');
+      req('a1b2c3d4-e5f6-4a7b-8c9d-000000000003', 'Resume');
+      var box = document.getElementById('errbox');
+      if (missing.length) {
+        box.setAttribute('role', 'alert');
+        box.setAttribute('aria-invalid', 'true');
+        box.textContent = missing.map(function (m) { return m + ' is required'; }).join('. ');
+        return;
+      }
+      window.location.href = 'thanks.html';
+    });
+  </script>
+</body>
+</html>

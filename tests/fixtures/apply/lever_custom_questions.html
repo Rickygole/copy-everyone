@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head><title>Apply - Lever Custom Questions</title></head>
+<body>
+  <!-- Real Lever "custom question" card markup (structure + class names +
+       the "Type your response" placeholder + the "✱" required-marker glyph
+       all copied verbatim from a LIVE page.content() fetch of
+       jobs.lever.co/agile-defense/29f1614d-51be-4e8d-8b3c-5d5499a21dbd/apply,
+       trimmed to the minimum needed to reproduce the incident: "required
+       fields empty after fill: Type your response, ✱". Note there is NO
+       wrapping <label> and NO id on any custom-question control -- the real
+       question text lives in a plain SIBLING `<div class="text">`, which is
+       exactly why aria-label/label-for/wrap-label/aria-labelledby all miss
+       and resolution used to fall through to the non-distinguishing
+       placeholder ("Type your response", identical on every text question)
+       or, for a placeholder-less textarea, the bare "✱" marker glyph
+       (identical on every question) via `nearby`. -->
+  <form id="application-form" action="thanks.html" method="get">
+    <li class="application-question">
+      <label>
+        <div class="application-label">Full name<span class="required">✱</span></div>
+        <div class="application-field"><input type="text" data-qa="name-input" name="name" required></div>
+      </label>
+    </li>
+    <li class="application-question">
+      <label>
+        <div class="application-label">Email<span class="required">✱</span></div>
+        <div class="application-field"><input type="email" name="email" required></div>
+      </label>
+    </li>
+    <li class="application-question">
+      <label>
+        <div class="application-label">Resume/CV<span class="required">✱</span></div>
+        <div class="application-field"><input type="file" name="resume" required></div>
+      </label>
+    </li>
+
+    <!-- TWO distinct required free-text custom questions sharing the exact
+         same generic placeholder -- the "Type your response" collision. -->
+    <li class="application-question custom-question">
+      <div>
+        <div class="application-label full-width text">
+          <div class="text">What is your full street address? (Street, City, State, Zip)<span class="required">✱</span></div>
+        </div>
+        <div class="application-field full-width required-field">
+          <input required="required" class="card-field-input" type="text" placeholder="Type your response"
+                 value="" name="cards[3f515324-3a9c-413d-a153-a63ea77c7f68][field1]" />
+        </div>
+      </div>
+    </li>
+    <li class="application-question custom-question">
+      <div>
+        <div class="application-label full-width text">
+          <div class="text">What is your desired salary?<span class="required">✱</span></div>
+        </div>
+        <div class="application-field full-width required-field">
+          <input required="required" class="card-field-input" type="text" placeholder="Type your response"
+                 value="" name="cards[3f515324-3a9c-413d-a153-a63ea77c7f68][field3]" />
+        </div>
+      </div>
+    </li>
+
+    <!-- TWO distinct required custom TEXTAREA questions with NO placeholder
+         at all -- the bare "✱" nearby-fallback collision. -->
+    <li class="application-question custom-question">
+      <div>
+        <div class="application-label full-width textarea">
+          <div class="text">What active industry related certifications do you have?<span class="required">✱</span></div>
+        </div>
+        <div class="application-field full-width required-field">
+          <textarea class="card-field-input" name="cards[87fc7bac-8906-4716-a90f-88001374394f][field3]" required="required"></textarea>
+        </div>
+      </div>
+    </li>
+    <li class="application-question custom-question">
+      <div>
+        <div class="application-label full-width textarea">
+          <div class="text">If hired, would you have any ongoing outside employment, consulting, or business activities that could conflict with this role or the company&#8217;s interests?<span class="required">✱</span></div>
+        </div>
+        <div class="application-field full-width required-field">
+          <textarea class="card-field-input" name="cards[261ffba7-51be-4afd-a589-e66a325252d1][field4]" required="required"></textarea>
+        </div>
+      </div>
+    </li>
+
+    <button type="submit" data-qa="btn-submit">Submit application</button>
+  </form>
+</body>
+</html>

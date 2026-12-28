@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head><title>Apply - Greenhouse Numbered Reference Fields</title></head>
+<body>
+  <!-- Hand-built Greenhouse-style markup exercising a form that asks for
+       numbered reference CONTACT fields ("Reference 1 Name/Email/Phone")
+       rather than a single free-text "please provide references" question.
+       Reference 1 is fully configured in the test's profile; Reference 2 is
+       a slot the applicant hasn't supplied -- both must resolve TRUTHFULLY
+       (never fabricated, never the applicant's OWN phone/email reused for a
+       different person). -->
+  <form id="application_form" action="thanks.html" method="get">
+    <div class="field">
+      <label for="first_name">First Name *</label>
+      <input type="text" id="first_name" name="job_application[first_name]" required>
+    </div>
+    <div class="field">
+      <label for="email">Email *</label>
+      <input type="email" id="email" name="job_application[email]" required>
+    </div>
+    <div class="field">
+      <label for="resume">Resume/CV *</label>
+      <input type="file" id="resume" name="job_application[resume]" required>
+    </div>
+
+    <div class="field">
+      <label for="ref1_name">Reference 1 Name</label>
+      <input type="text" id="ref1_name" name="job_application[ref1_name]" aria-label="Reference 1 Name">
+    </div>
+    <div class="field">
+      <label for="ref1_email">Reference 1 Email</label>
+      <input type="email" id="ref1_email" name="job_application[ref1_email]" aria-label="Reference 1 Email">
+    </div>
+    <div class="field">
+      <label for="ref1_phone">Reference 1 Phone</label>
+      <input type="tel" id="ref1_phone" name="job_application[ref1_phone]" aria-label="Reference 1 Phone">
+    </div>
+    <div class="field">
+      <label for="ref2_name">Reference 2 Name</label>
+      <input type="text" id="ref2_name" name="job_application[ref2_name]" aria-label="Reference 2 Name">
+    </div>
+    <div class="field">
+      <label for="ref2_email">Reference 2 Email</label>
+      <input type="email" id="ref2_email" name="job_application[ref2_email]" aria-label="Reference 2 Email">
+    </div>
+
+    <button type="submit" id="submit_app">Submit Application</button>
+  </form>
+</body>
+</html>

@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% set j = d.job %}{% set p = d.pipe %}
+{% block title %}{{ j.company }} · {{ j.title }}{% endblock %}
+{% block main %}
+<div class="narrow">
+<p class="crumb"><a href="/">Board</a></p>
+<h1>{{ j.title }} <span class="at">at {{ j.company }}</span></h1>
+<p class="lede">
+  {% if p %}{{ m.badge(p.stage) }}{% else %}<span class="badge tone-muted">Not in v2 pipeline</span>{% endif %}
+  {% if j.location %}<span>{{ j.location }}</span>{% endif %}
+  <span>{{ j.source }}</span>
+  <span>found {{ when(j.first_seen) }}</span>
+  {% if posting_url %}<a href="{{ posting_url }}" target="_blank" rel="noopener noreferrer">Open posting<span class="vh"> (new tab)</span> ↗</a>{% endif %}
+</p>
+{% if p and p.reason %}<p class="reason-box"><strong>Why:</strong> {{ p.reason }}</p>{% endif %}
+
+<section aria-labelledby="sum-h">
+  <h2 id="sum-h">Summary</h2>
+  <dl class="facts">
+    <div><dt>Fit score</dt><dd>{{ m.score(p.fit_score if p else none) }}</dd></div>
+    <div><dt>Prefilter</dt><dd>{{ m.score(p.prefilter_score if p else none) }}</dd></div>
+    <div><dt>Screen score</dt><dd>{{ m.score(p.screen_score if p else none) }} <span class="dim">info only</span></dd></div>
+    <div><dt>Years asked</dt><dd>{{ p.years_asked if p and p.years_asked is not none else '–' }}</dd></div>
+    <div><dt>Route</dt><dd>{{ (p.route if p else none) or '–' }}</dd></div>
+    <div><dt>Approval</dt><dd>{{ (p.approval if p else none) or '–' }}{% if p and p.approval_note %}: {{ p.approval_note }}{% endif %}</dd></div>
+    {% if p and p.ai_ban %}<div><dt>AI policy</dt><dd><span class="badge tone-danger">Bans AI-assisted applications</span></dd></div>{% endif %}
+  </dl>
+</section>
+
+<section aria-labelledby="fit-h">
+  <h2 id="fit-h">Fit evidence</h2>
+  {% if d.fit %}
+    {% if d.fit.summary %}<p class="measure">{{ d.fit.summary }}</p>{% endif %}
+    {% set gates = d.fit.hard_gates if d.fit.hard_gates is mapping else {} %}
+    {% set hit = gates|dictsort|selectattr(1)|map(attribute=0)|list %}
+    {% if hit %}<p><span class="badge tone-danger">Hard gate</span> {{ hit|join(', ')|replace('_', ' ') }}</p>{% endif %}
+    {% if reqs %}
+    <div class="table-wrap">
+    <table>
+      <caption class="vh">Posting requirements and the CV evidence for each</caption>
+      <thead><tr><th scope="col">Requirement</th><th scope="col">Met</th><th scope="col">CV evidence</th></tr></thead>
+      <tbody>
+      {% for r in reqs %}
+      <tr>
+        <td>{{ r.req }}</td>
+        <td>{% set t = {'yes': 'success', 'partial': 'attention', 'no': 'danger'}.get(r.met, 'neutral') %}<span class="badge tone-{{ t }}">{{ r.met or '?' }}</span></td>
+        <td>{% if r.entry %}<strong>{{ r.entry }}</strong>{% endif %}{% if r.quote %}<q>{{ r.quote }}</q>{% endif %}{% if not r.entry and not r.quote %}<span class="dim">none</span>{% endif %}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% endif %}
+  {% elif d.fit_raw %}
+    <pre class="raw">{{ d.fit_raw|rawpretty }}</pre>
+  {% else %}<p class="dim">Not scored yet.</p>{% endif %}
+</section>
+
+<section aria-labelledby="resume-h">
+  <h2 id="resume-h">Resume</h2>
+  {% if d.resume_url %}
+    <p><a href="{{ d.resume_url }}" target="_blank" rel="noopener">Open PDF<span class="vh"> (new tab)</span></a>{% if d.cover_url %} · <a href="{{ d.cover_url }}" target="_blank" rel="noopener">Cover letter</a>{% endif %}</p>
+    {% if d.resume_url.endswith('.pdf') %}<iframe class="pdf" src="{{ d.resume_url }}" title="Resume PDF for {{ j.company }}" loading="lazy"></iframe>{% endif %}
+  {% elif d.resume %}
+    <p class="dim">Stored at <code>{{ d.resume }}</code>, which is outside data/resumes, so it isn't served.</p>
+  {% else %}<p class="dim">No resume yet.</p>{% endif %}
+</section>
+
+<section aria-labelledby="kw-h">
+  <h2 id="kw-h">Tailoring report</h2>
+  {% if d.tailor is not none %}
+    {{ m.kv(d.tailor) }}
+    <details><summary>Raw JSON</summary><pre class="raw">{{ d.tailor|pretty }}</pre></details>
+  {% elif d.tailor_raw %}<pre class="raw">{{ d.tailor_raw }}</pre>
+  {% else %}<p class="dim">Not tailored yet.</p>{% endif %}
+</section>
+
+<section aria-labelledby="app-h">
+  <h2 id="app-h">Application</h2>
+  {% if d.latest %}{% set a = d.latest %}
+  <dl class="facts">
+    <div><dt>Status</dt><dd>{{ a.status }}{% if a.dry_run %} <span class="dim">(dry run)</span>{% endif %}</dd></div>
+    <div><dt>When</dt><dd>{{ when(a.created_at) }}</dd></div>
+    <div><dt>Attempts</dt><dd>{{ d.apps|length }}{% if d.apps|length > 1 %} <span class="dim">showing the {{ 'submitted' if a.status == 'submitted' and not a.dry_run else 'latest' }} one</span>{% endif %}</dd></div>
+    <div><dt>Confirmation</dt><dd>{% if a.verified %}<span class="badge tone-success">Email matched</span> {{ a.verify_note or '' }}{% else %}<span class="dim">No confirmation email matched</span>{% endif %}</dd></div>
+    {% if a.hard_block %}<div><dt>Blocked by</dt><dd>{{ a.hard_block }}</dd></div>{% endif %}
+    {% if a.note %}<div><dt>Note</dt><dd class="measure">{{ a.note }}</dd></div>{% endif %}
+  </dl>
+  <h3>{% if a.status == 'submitted' and not a.dry_run %}Submitted answers{% else %}Answers on this attempt <span class="dim">(not submitted)</span>{% endif %}</h3>
+  {% if d.answers %}
+  <div class="table-wrap"><table>
+    <thead><tr><th scope="col">Question</th><th scope="col">Answer</th></tr></thead>
+    <tbody>{% for q, ans in d.answers.items() %}<tr><td>{{ q }}</td><td class="pre">{{ ans if ans is string else ans|pretty }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<p class="dim">No screener answers recorded.</p>{% endif %}
+  {% if d.filled %}
+  <details><summary>Other filled fields ({{ d.filled|length }})</summary>
+    <div class="table-wrap"><table><tbody>{% for k, v in d.filled.items() %}<tr><th scope="row">{{ k }}</th><td class="pre">{{ v if v is string else v|pretty }}</td></tr>{% endfor %}</tbody></table></div>
+  </details>
+  {% endif %}
+  {% if d.screenshot_url %}
+  <h3>Screenshot</h3>
+  <a href="{{ d.screenshot_url }}" target="_blank" rel="noopener"><img class="shot" src="{{ d.screenshot_url }}" alt="Screenshot of the application page after submit" loading="lazy"></a>
+  {% endif %}
+  {% else %}<p class="dim">No application attempt yet.</p>{% endif %}
+</section>
+
+<section aria-labelledby="out-h">
+  <h2 id="out-h">Replies</h2>
+  {% if d.outcomes %}
+  <div class="table-wrap"><table>
+    <thead><tr><th scope="col">Received</th><th scope="col">Label</th><th scope="col">From</th><th scope="col">Subject</th></tr></thead>
+    <tbody>{% for o in d.outcomes %}<tr><td class="nowrap">{{ (o.received_at or '')[:16] }}</td><td>{{ o.label }}</td><td>{{ o.sender or '' }}</td><td>{{ o.subject or '' }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<p class="dim">No replies matched to this job.</p>{% endif %}
+</section>
+
+<section aria-labelledby="reach-h">
+  <h2 id="reach-h">Outreach</h2>
+  {% if d.outreach %}
+  <ul class="plain">
+  {% for o in d.outreach %}
+    <li class="outreach">
+      <p><strong>{{ o.person or 'Unknown' }}</strong>{% if o.role %}, {{ o.role }}{% endif %}<span class="badge tone-neutral">{{ o.status }}</span></p>
+      <p class="dim">{% if o.email %}{{ o.email }} · {% endif %}{% if safe_url(o.source_url) %}<a href="{{ safe_url(o.source_url) }}" target="_blank" rel="noopener noreferrer">source</a>{% elif o.source_url %}{{ o.source_url }}{% endif %}{% if o.draft_id %} · Gmail draft saved{% endif %}</p>
+      {% if o.message %}<pre class="message">{{ o.message }}</pre>{% endif %}
+    </li>
+  {% endfor %}
+  </ul>
+  {% else %}<p class="dim">No outreach for this job.</p>{% endif %}
+</section>
+
+<section aria-labelledby="tl-h">
+  <h2 id="tl-h">Timeline</h2>
+  {% if d.timeline %}
+  <ol class="timeline">
+    {% for t in d.timeline %}
+    <li><time>{{ when(t.at) }}</time> <span class="kind">{{ t.kind }}</span>{% if t.detail %} <span class="detail">{{ t.detail }}</span>{% endif %}</li>
+    {% endfor %}
+  </ol>
+  {% else %}<p class="dim">Nothing has happened to this job yet.</p>{% endif %}
+</section>
+
+<section aria-labelledby="post-h">
+  <h2 id="post-h">Posting</h2>
+  {% if posting %}<div class="posting" tabindex="0" role="region" aria-label="Posting text">{{ posting }}</div>
+  {% else %}<p class="dim">No posting text stored.</p>{% endif %}
+</section>
+</div>
+{% endblock %}

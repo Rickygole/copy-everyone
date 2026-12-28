@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html>
+<head><title>Apply - Acme (React-ish)</title></head>
+<body>
+  <h1>Apply to Acme</h1>
+  <form id="app_form">
+    <!-- plain text: fill() works -->
+    <div class="field">
+      <label for="name">Full Name</label>
+      <input type="text" id="name" name="name" required>
+    </div>
+
+    <!-- CONTROLLED input: ignores programmatic .value assignment, only real
+         keystrokes update it. Forces the driver's type()/JS fallback. -->
+    <div class="field">
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" required>
+    </div>
+
+    <!-- aria-label ONLY (no id, no name, no label[for]) -->
+    <div class="field">
+      <input type="tel" aria-label="Phone Number" required>
+    </div>
+
+    <!-- native select -->
+    <div class="field">
+      <label for="country">Country</label>
+      <select id="country" name="country" required>
+        <option value="">Select...</option>
+        <option value="United States">United States</option>
+        <option value="Canada">Canada</option>
+        <option value="Other">Other</option>
+      </select>
+    </div>
+
+    <!-- custom React-style dropdown / combobox -->
+    <div class="field">
+      <label id="gender_lbl">Gender</label>
+      <div class="rselect">
+        <div id="gender_combo" role="combobox" aria-label="Gender" tabindex="0"
+             aria-haspopup="listbox" aria-expanded="false">Select...</div>
+        <ul id="gender_list" role="listbox" style="display:none">
+          <li role="option" data-value="Male">Male</li>
+          <li role="option" data-value="Female">Female</li>
+          <li role="option" data-value="Decline to self identify">Decline to self identify</li>
+        </ul>
+        <input type="hidden" id="gender_value" name="gender">
+      </div>
+    </div>
+
+    <!-- radio group with a fieldset legend as its question -->
+    <fieldset>
+      <legend>Will you now or in the future require sponsorship for an employment visa?</legend>
+      <label><input type="radio" name="sponsorship" value="Yes" required> Yes</label>
+      <label><input type="radio" name="sponsorship" value="No"> No</label>
+    </fieldset>
+
+    <!-- checkbox: work authorization -->
+    <div class="field">
+      <label><input type="checkbox" id="auth" name="auth"> I am legally authorized to work in the United States</label>
+    </div>
+
+    <!-- essay textarea (no deterministic mapping -> must be answered) -->
+    <div class="field">
+      <label for="essay">Why do you want to work at Acme?</label>
+      <textarea id="essay" name="essay" required></textarea>
+    </div>
+
+    <!-- resume upload -->
+    <div class="field">
+      <label for="resume">Resume/CV</label>
+      <input type="file" id="resume" name="resume" required>
+    </div>
+
+    <div id="errbox"></div>
+    <button type="submit">Submit Application</button>
+  </form>
+
+  <script>
+    // --- Controlled email input (masked/controlled component simulation) ---
+    // Accepts only single-character keystroke growth and reverts any bulk insert
+    // (a whole-string fill() or a paste). This forces the driver to fall back
+    // from fill() to real per-character typing. The native value stays the
+    // single source of truth read by both automation and the submit handler.
+    (function () {
+      var el = document.getElementById('email');
+      var setter = Object.getOwnPropertyDescriptor(
+        window.HTMLInputElement.prototype, 'value').set;
+      var prev = '';
+      el.addEventListener('input', function () {
+        if (Math.abs(el.value.length - prev.length) > 1) {
+          setter.call(el, prev);   // revert bulk fill / paste
+          return;
+        }
+        prev = el.value;
+      });
+    })();
+
+    // --- Custom dropdown behavior ---
+    (function () {
+      var combo = document.getElementById('gender_combo');
+      var list = document.getElementById('gender_list');
+      var hidden = document.getElementById('gender_value');
+      combo.addEventListener('click', function () {
+        var open = list.style.display !== 'none';
+        list.style.display = open ? 'none' : 'block';
+        combo.setAttribute('aria-expanded', String(!open));
+      });
+      list.querySelectorAll('[role=option]').forEach(function (opt) {
+        opt.addEventListener('click', function () {
+          var v = opt.getAttribute('data-value');
+          hidden.value = v;
+          hidden.dispatchEvent(new Event('change', { bubbles: true }));
+          combo.textContent = v;
+          list.style.display = 'none';
+          combo.setAttribute('aria-expanded', 'false');
+        });
+      });
+    })();
+
+    // --- Submit gating: navigate to thanks only when every required control
+    //     is satisfied; otherwise surface a visible validation error. ---
+    (function () {
+      var form = document.getElementById('app_form');
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var missing = [];
+        function req(ok, name) { if (!ok) missing.push(name); }
+        req(document.getElementById('name').value.trim(), 'Full Name');
+        req(document.getElementById('email').value.trim(), 'Email');
+        req(document.querySelector('[aria-label="Phone Number"]').value.trim(), 'Phone Number');
+        req(document.getElementById('country').value.trim(), 'Country');
+        req(document.getElementById('gender_value').value.trim(), 'Gender');
+        req(document.querySelector('input[name=sponsorship]:checked'), 'Sponsorship');
+        req(document.getElementById('essay').value.trim(), 'Essay');
+        req(document.getElementById('resume').files.length > 0, 'Resume/CV');
+        var box = document.getElementById('errbox');
+        if (missing.length) {
+          box.setAttribute('role', 'alert');
+          box.setAttribute('aria-invalid', 'true');
+          box.textContent = missing.map(function (m) { return m + ' is required'; }).join('. ');
+          return;
+        }
+        window.location.href = 'thanks.html';
+      });
+    })();
+  </script>
+</body>
+</html>

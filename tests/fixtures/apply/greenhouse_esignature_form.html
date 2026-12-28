@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head><title>Apply - Greenhouse E-Signature</title></head>
+<body>
+  <!-- Real Greenhouse e-signature markup (structure + class names copied
+       verbatim from a LIVE page.content() fetch of job-boards.greenhouse.io/
+       grvty/jobs/4118288009), trimmed to the minimum needed to reproduce the
+       incident: TWO separate e-signature text fields both bare-labeled
+       "Affirmation" (one for the general application, one gated behind the
+       security-clearance section) and TWO both labeled "Authorization and
+       Acknowledgement" -- proving (a) BOTH controls get a real value even
+       though their resolved labels collide, and (b) the value used is the
+       candidate's real name, never the "why interested" essay bio. -->
+  <form id="application_form" action="thanks.html" method="get">
+    <div class="field">
+      <label for="first_name">First Name *</label>
+      <input type="text" id="first_name" name="job_application[first_name]" required>
+    </div>
+    <div class="field">
+      <label for="last_name">Last Name *</label>
+      <input type="text" id="last_name" name="job_application[last_name]" required>
+    </div>
+    <div class="field">
+      <label for="email">Email *</label>
+      <input type="email" id="email" name="job_application[email]" required>
+    </div>
+    <div class="field">
+      <label for="resume">Resume/CV *</label>
+      <input type="file" id="resume" name="job_application[resume]" required>
+    </div>
+
+    <div class="field-wrapper"><div class="text-input-wrapper"><div class="input-wrapper">
+      <label id="question_4815270009-label" for="question_4815270009" class="label label">Affirmation<span aria-hidden="true">*</span></label>
+      <input id="question_4815270009" class="input input__single-line" aria-label="Affirmation"
+             aria-required="true" type="text" maxlength="255" value="" required>
+    </div></div>
+    <div class="body body__secondary"><div id="question_4815270009-description" class="question-description">
+      <p>By signing above, I certify that all the information on this application is accurate to the best of my knowledge.</p>
+    </div></div></div>
+
+    <div class="field-wrapper"><div class="text-input-wrapper"><div class="input-wrapper">
+      <label id="question_4815271009-label" for="question_4815271009" class="label label">Authorization and Acknowledgement<span aria-hidden="true">*</span></label>
+      <input id="question_4815271009" class="input input__single-line" aria-label="Authorization and Acknowledgement"
+             aria-required="true" type="text" maxlength="255" value="" required>
+    </div></div>
+    <div class="body body__secondary"><div id="question_4815271009-description" class="question-description">
+      <p>By typing my name above, I give my consent and authorization to collect and use the information I submit.</p>
+    </div></div></div>
+
+    <div class="field-wrapper"><div class="text-input-wrapper"><div class="input-wrapper">
+      <label id="question_4815276009-label" for="question_4815276009" class="label label">Affirmation<span aria-hidden="true">*</span></label>
+      <input id="question_4815276009" class="input input__single-line" aria-label="Affirmation"
+             aria-required="true" type="text" maxlength="255" value="" required>
+    </div></div>
+    <div class="body body__secondary"><div id="question_4815276009-description" class="question-description">
+      <p>By signing above, I certify that all the information on this application is accurate to the best of my knowledge.</p>
+    </div></div></div>
+
+    <div class="field-wrapper"><div class="text-input-wrapper"><div class="input-wrapper">
+      <label id="question_4815277009-label" for="question_4815277009" class="label label">Authorization and Acknowledgement<span aria-hidden="true">*</span></label>
+      <input id="question_4815277009" class="input input__single-line" aria-label="Authorization and Acknowledgement"
+             aria-required="true" type="text" maxlength="255" value="" required>
+    </div></div>
+    <div class="body body__secondary"><div id="question_4815277009-description" class="question-description">
+      <p>By typing my name above, I give my consent and authorization to collect and use the information I submit.</p>
+    </div></div></div>
+
+    <button type="submit" id="submit_app">Submit Application</button>
+  </form>
+</body>
+</html>

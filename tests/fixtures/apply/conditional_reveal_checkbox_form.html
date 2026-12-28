@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head><title>Apply - Acme (conditional reveal, FIX 6)</title></head>
+<body>
+  <h1>Apply to Acme</h1>
+  <!--
+    Regression fixture for FIX 6 (_driver.py): drive_form's initial
+    `fields = extract_form_fields(page.content())` snapshot is taken BEFORE
+    any checkbox/select/radio is ever touched. Checking the SMS-consent
+    checkbox below (an always-affirmed consent box, deterministic regardless
+    of profile/LLM) dynamically INSERTS a brand-new "SMS phone number for
+    updates" text field into the live DOM -- a field that did not exist
+    anywhere in that first snapshot. A driver that only ever iterates the
+    frozen initial `fields` list would never discover, fill, or flag this
+    field at all -- a silent gap.
+  -->
+  <form id="app_form">
+    <div class="field">
+      <label for="first_name">First Name *</label>
+      <input type="text" id="first_name" name="first_name" required>
+    </div>
+    <div class="field">
+      <label for="email">Email *</label>
+      <input type="email" id="email" name="email" required>
+    </div>
+
+    <label>
+      <input type="checkbox" id="sms_consent" name="sms_consent">
+      I agree to receive SMS text updates about my application.
+    </label>
+
+    <div id="resume_wrap" class="field">
+      <label for="resume">Resume/CV *</label>
+      <input type="file" id="resume" name="resume" required>
+    </div>
+
+    <div id="errbox"></div>
+    <button type="submit">Submit Application</button>
+  </form>
+
+  <script>
+    document.getElementById('sms_consent').addEventListener('change', function (e) {
+      if (e.target.checked && !document.getElementById('sms_phone')) {
+        var wrap = document.createElement('div');
+        wrap.className = 'field';
+        wrap.id = 'sms_phone_wrap';
+        wrap.innerHTML =
+          '<label for="sms_phone">SMS phone number for updates *</label>' +
+          '<input type="text" id="sms_phone" name="sms_phone" required>';
+        document.getElementById('app_form').insertBefore(
+          wrap, document.getElementById('resume_wrap'));
+      }
+    });
+
+    (function () {
+      var form = document.getElementById('app_form');
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var missing = [];
+        function req(ok, name) { if (!ok) missing.push(name); }
+        req(document.getElementById('first_name').value.trim(), 'First Name');
+        req(document.getElementById('email').value.trim(), 'Email');
+        req(document.getElementById('resume').files.length > 0, 'Resume/CV');
+        var phone = document.getElementById('sms_phone');
+        if (phone) req(phone.value.trim(), 'SMS phone number for updates');
+        var box = document.getElementById('errbox');
+        if (missing.length) {
+          box.setAttribute('role', 'alert');
+          box.setAttribute('aria-invalid', 'true');
+          box.textContent = missing.map(function (m) { return m + ' is required'; }).join('. ');
+          return;
+        }
+        window.location.href = 'thanks.html';
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head><title>Apply - Additional Verification Required</title></head>
+<body>
+  <!-- A genuinely triggered, visible image-grid CAPTCHA challenge (e.g. shown
+       after suspicious activity) -- real challenge TEXT rendered on the page,
+       not just a background script. This MUST hard-block. -->
+  <div id="challenge">
+    <h1>Additional verification required</h1>
+    <p>Please select all squares with traffic lights to continue.</p>
+  </div>
+  <form id="application_form" action="thanks.html" method="get">
+    <div class="field">
+      <label for="first_name">First Name *</label>
+      <input type="text" id="first_name" name="job_application[first_name]" required>
+    </div>
+    <div class="field">
+      <label for="email">Email *</label>
+      <input type="email" id="email" name="job_application[email]" required>
+    </div>
+    <button type="submit" id="submit_app">Submit Application</button>
+  </form>
+</body>
+</html>

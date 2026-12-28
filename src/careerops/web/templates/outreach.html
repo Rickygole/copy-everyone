@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block title %}Outreach{% endblock %}
+{% block main %}
+<div class="narrow">
+<div class="page-head">
+  <h1>Recruiter outreach</h1>
+  <p class="counter"><span class="num">{{ approved }}</span> of {{ need }} approved
+    <progress max="{{ need }}" value="{{ [approved, need]|min }}" aria-label="Calibration progress">{{ approved }} of {{ need }}</progress>
+  </p>
+</div>
+<p class="measure dim">After each application, one email goes to the recruiter with the tailored resume attached, at 8 AM ET on weekdays.
+  The first {{ need }} wait here for you.{% if not calibrating %} Calibration is done: new emails are queued automatically; hold or cancel any before 8 AM.{% endif %}
+  Edits you save are appended to <code>config/outreach_style.md</code> and shape every later email.</p>
+
+<p class="measure">Sent <span class="num">{{ ostats.sent }}</span> · replies <span class="num">{{ ostats.replies }}</span>
+  · bounced {{ ostats.bounced }} · reply rate <span class="num">{{ '%.1f'|format(ostats.reply_rate * 100) }}%</span>
+  <span class="dim">(first send {{ ostats.days }} days ago)</span></p>
+{% if ostats.auto_disabled %}
+<section class="panel panel-danger" aria-labelledby="eff-h">
+  <h2 id="eff-h">Outreach was switched off automatically</h2>
+  <p>After 3 weeks and 20 or more emails the reply rate stayed under 5%. Nothing is prepared or sent until you turn it back on.</p>
+  <form method="post" action="/outreach/0/enable">{{ m.csrf_input() }}<button type="submit">Turn outreach back on</button></form>
+</section>
+{% endif %}
+{% if pattern_off %}
+<section class="panel panel-danger" aria-labelledby="pat-h">
+  <h2 id="pat-h">Inferred-address sending is off</h2>
+  <p>Two emails bounced within a week, so addresses built from a pattern are paused.</p>
+  <form method="post" action="/outreach/0/pattern">{{ m.csrf_input() }}<input type="hidden" name="on" value="1">
+    <button type="submit">Turn it back on</button></form>
+</section>
+{% endif %}
+{% if error and error_id is none %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+
+{% if not order %}
+<section class="empty"><h2>Nothing yet</h2><p>Emails appear here after jobs are submitted (prepared overnight).</p></section>
+{% endif %}
+
+{% for st in order %}
+<h2>{{ st|replace('_', ' ')|capitalize }} <span class="count">{{ groups[st]|length }}</span></h2>
+<ol class="plain">
+{% for r in groups[st] %}
+<li id="o-{{ r.id }}"><article aria-labelledby="oh-{{ r.id }}">
+  <h3 id="oh-{{ r.id }}"><a href="/jobs/{{ r.job_id }}">{{ r.company }} · {{ r.title }}</a>
+    {% if r.kind == 'followup' %}<span class="badge">follow-up</span>{% endif %}</h3>
+  <dl class="facts inline">
+    <div><dt>To</dt><dd>{{ r.person }}{% if r.role %}, {{ r.role }}{% endif %} &lt;{{ r.email }}&gt;</dd></div>
+    <div><dt>Address</dt><dd>{% if r.email_source == 'pattern' %}inferred from pattern <code>{{ r.ev.get('pattern') }}</code>{% if r.ev.get('confirmed') %} (confirmed){% endif %}
+      {% for e in r.ev.get('examples', []) %}<br><span class="dim">{{ e.email }}</span> {% if safe_url(e.url) %}<a href="{{ safe_url(e.url) }}" rel="noopener noreferrer" target="_blank">source</a>{% endif %}{% endfor %}
+      {% else %}<strong>{{ (r.email_source or 'published').replace('_', ' ') }}</strong>
+        {% set eurl = r.ev.get('url') or r.ev.get('person_url') %}
+        {% if eurl and safe_url(eurl) %}(<a href="{{ safe_url(eurl) }}" rel="noopener noreferrer" target="_blank">evidence</a>){% endif %}
+        {% if r.ev.get('snippet') or r.ev.get('quote') %}<br><span class="dim">&ldquo;{{ (r.ev.get('snippet') or r.ev.get('quote'))[:300] }}&rdquo;</span>{% endif %}
+        {% set dev = r.ev.get('domain_evidence') or {} %}
+        {% if dev %}<br><span class="dim">domain: {{ r.ev.get('domain') }} via {{ dev.get('how') }}{% if dev.get('url') and safe_url(dev.get('url')) %} (<a href="{{ safe_url(dev.get('url')) }}" rel="noopener noreferrer" target="_blank">site</a>){% endif %}{% if not dev.get('trusted') %} &mdash; <em>not linked from the posting; verify this is the right company</em>{% endif %}</span>{% endif %}
+        {% if r.ev.get('own_address') %}<br><span class="dim">the person's own address (not on the company domain)</span>{% endif %}
+        {% if r.email_source not in ['published', 'github', 'registry', 'paper'] or r.ev.get('own_address') or not (r.ev.get('domain_evidence') or {}).get('trusted') %}<br><em>Manual-review source: it is never sent automatically; check the evidence before approving.</em>{% endif %}
+      {% endif %}</dd></div>
+    <div><dt>Subject</dt><dd>{{ r.subject }}</dd></div>
+    {% if r.attachment_name %}<div><dt>Attachment</dt><dd>{% set u = file_url(r.attachment_path) %}{% if u %}<a href="{{ u }}" target="_blank" rel="noopener noreferrer">{{ r.attachment_name }}</a>{% else %}{{ r.attachment_name }}{% endif %}</dd></div>{% endif %}
+    {% if r.send_after %}<div><dt>Sends after</dt><dd>{{ r.send_after }} UTC</dd></div>{% endif %}
+    {% if r.sent_at %}<div><dt>Sent</dt><dd>{{ r.sent_at }} UTC</dd></div>{% endif %}
+    {% if r.error %}<div><dt>Note</dt><dd>{{ r.error }}</dd></div>{% endif %}
+  </dl>
+  {% if st in ('awaiting_approval', 'held') %}
+  {% set err = error and error_id == r.id %}
+  <form method="post" action="/outreach/{{ r.id }}/edit" class="answer">
+    {{ m.csrf_input() }}
+    <label for="sub-{{ r.id }}">Subject</label>
+    <input id="sub-{{ r.id }}" name="subject" maxlength="200" value="{{ r.subject }}" required>
+    <label for="body-{{ r.id }}">Email</label>
+    <textarea id="body-{{ r.id }}" name="body" rows="14" maxlength="4000" required {% if err %}aria-invalid="true"{% endif %}>{{ r.message }}</textarea>
+    <label for="note-{{ r.id }}">Why you changed it (optional, saved to the style guide)</label>
+    <input id="note-{{ r.id }}" name="note" maxlength="1000">
+    {% if err %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+    <div class="buttons"><button type="submit">Save edit</button></div>
+  </form>
+  {% else %}
+  <pre class="mail">{{ r.message }}</pre>
+  {% endif %}
+  <div class="buttons">
+  {% for act, text in (('approve', 'Approve'), ('hold', 'Hold'), ('cancel', 'Cancel')) %}
+    {% if (act == 'approve' and st in ('awaiting_approval', 'held')) or (act == 'hold' and st in ('awaiting_approval', 'queued')) or (act == 'cancel' and st in ('awaiting_approval', 'queued', 'held')) %}
+    <form method="post" action="/outreach/{{ r.id }}/{{ act }}" style="display:inline">{{ m.csrf_input() }}
+      <button type="submit" {% if act == 'approve' %}class="primary"{% endif %}>{{ text }}</button></form>
+    {% endif %}
+  {% endfor %}
+  {% if r.email_source == 'pattern' and st == 'sent' and not r.ev.get('confirmed') %}
+    <form method="post" action="/outreach/{{ r.id }}/confirm" style="display:inline">{{ m.csrf_input() }}
+      <button type="submit">Mark address confirmed</button></form>
+  {% endif %}
+  </div>
+</article></li>
+{% endfor %}
+</ol>
+{% endfor %}
+</div>
+{% endblock %}

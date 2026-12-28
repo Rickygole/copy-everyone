@@ -1,0 +1,35 @@
+{
+  "searchParameters": {"q": "\"Research Engineer\" United States site:job-boards.greenhouse.io"},
+  "organic": [
+    {
+      "title": "Research Engineer at Foobar AI",
+      "link": "https://job-boards.greenhouse.io/foobarai/jobs/456",
+      "snippet": "Join Foobar AI as a Research Engineer..."
+    },
+    {
+      "title": "Careers - Quantum Minds",
+      "link": "https://job-boards.greenhouse.io/quantumminds",
+      "snippet": "Open roles at Quantum Minds"
+    },
+    {
+      "title": "ML Engineer - Helix Labs",
+      "link": "https://jobs.lever.co/helixlabs/78-ml-engineer",
+      "snippet": "Helix Labs is hiring"
+    },
+    {
+      "title": "Applied Scientist | Nimbus",
+      "link": "https://jobs.ashbyhq.com/nimbus/aaa-bbb",
+      "snippet": "Nimbus applied science"
+    },
+    {
+      "title": "A blog post about hiring",
+      "link": "https://example.com/blog/hiring-tips",
+      "snippet": "Not an ATS link"
+    },
+    {
+      "title": "Greenhouse generic search page",
+      "link": "https://job-boards.greenhouse.io/search",
+      "snippet": "should be ignored (blocklisted token)"
+    }
+  ]
+}

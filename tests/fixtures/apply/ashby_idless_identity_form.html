@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head><title>Apply - Ashby (id-less identity fields)</title></head>
+<body>
+  <h1>Apply — Ashby-style form</h1>
+  <!--
+    Reproduces the real live incident: "required fields empty: Email, Phone
+    Number" / "validation errors detected: Full Name; Email". Unlike the
+    captured SentiLink/Abridge fixtures (tests/fixtures/ashby_*_form.html,
+    where every system field's <label for="..."> matches a same-valued
+    input#id), this fixture models an Ashby form render where Name/Email/
+    Phone/Pronouns carry NO id/name on the control itself -- the label
+    associates to its control ONLY via `aria-labelledby` pointing at the
+    LABEL's own id (a real, DOM-adjacency-only association pattern), so
+    apply/_driver.py's generic `_selector_for` (which can only build a CSS
+    selector from a control's own id/name/aria-label/placeholder) has no way
+    to target these controls at all -- the root cause this fixture proves is
+    fixed by ashby_fill.fill_text_field/fill_select_field's
+    data-field-path-anchored fallback.
+  -->
+  <div class="ashby-application-form-container">
+    <div class="ashby-application-form-field-entry" data-field-path="_systemfield_name">
+      <label class="ashby-application-form-question-title _required" id="lbl-name">Full Name</label>
+      <div><input type="text" aria-labelledby="lbl-name" placeholder="Type here..."></div>
+    </div>
+    <div class="ashby-application-form-field-entry" data-field-path="_systemfield_email">
+      <label class="ashby-application-form-question-title _required" id="lbl-email">Email</label>
+      <div><input type="email" aria-labelledby="lbl-email" placeholder="hello@example.com"></div>
+    </div>
+    <div class="ashby-application-form-field-entry" data-field-path="phone">
+      <label class="ashby-application-form-question-title _required" id="lbl-phone">Phone Number</label>
+      <div><input type="tel" aria-labelledby="lbl-phone" placeholder="1-415-555-1234"></div>
+    </div>
+    <div class="ashby-application-form-field-entry" data-field-path="pronouns-field">
+      <label class="ashby-application-form-question-title _required" id="lbl-pronouns">What pronouns do you use?</label>
+      <div>
+        <select aria-labelledby="lbl-pronouns">
+          <option value="">Select...</option>
+          <option value="she">She/Her</option>
+          <option value="he">He/Him</option>
+          <option value="they">They/Them</option>
+          <option value="na">Prefer not to say</option>
+        </select>
+      </div>
+    </div>
+    <div class="ashby-application-form-field-entry" data-field-path="_systemfield_resume">
+      <label class="ashby-application-form-question-title _required" for="_systemfield_resume">Resume</label>
+      <input type="file" id="_systemfield_resume" required>
+    </div>
+
+    <button class="_button_zyh3g_28 _primary_zyh3g_97 ashby-application-form-submit-button">
+      <span>Submit Application</span>
+    </button>
+  </div>
+</body>
+</html>

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<head><title>Apply - Lever</title></head>
+<body>
+  <form action="thanks.html" method="get">
+    <!-- Lever uses aria-labels and placeholders rather than <label for> -->
+    <input type="text" name="name" aria-label="Full name" placeholder="Full name" required>
+    <input type="email" name="email" aria-label="Email" placeholder="Email" required>
+    <input type="tel" name="phone" placeholder="Phone" required>
+    <input type="url" name="urls[LinkedIn]" placeholder="LinkedIn URL">
+    <input type="file" name="resume" aria-label="Resume/CV" required>
+    <label>
+      Why are you interested?
+      <textarea name="cards[abc][field0]"></textarea>
+    </label>
+    <button type="submit" data-qa="btn-submit">Submit application</button>
+  </form>
+</body>
+</html>

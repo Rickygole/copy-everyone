@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block title %}Needs you{% endblock %}
+{% block main %}
+<div class="narrow">
+<h1>Needs you</h1>
+{% if chrome and chrome.needs_user %}
+<section aria-labelledby="chrome-h" class="panel panel-danger" id="chrome-notice">
+  <h2 id="chrome-h">Scheduled Chrome applying is paused</h2>
+  <p>{{ chrome.detail }}</p>
+  <p class="dim">Checked {{ chrome.at }}. The next scheduled run checks again.</p>
+</section>
+{% endif %}
+{% if error and error_job is none %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+
+{% if not rows and not (chrome and chrome.needs_user) %}
+<section class="empty">
+  <h2>Nothing needs you</h2>
+  <p>Jobs that hit an unknown question, a CAPTCHA, an SMS code or a failed resume check show up here.</p>
+</section>
+{% else %}
+<ol class="plain needs">
+{% for r in rows %}
+<li id="job-{{ r.job_id }}">
+  <article aria-labelledby="nd-{{ r.job_id }}">
+    <h2 id="nd-{{ r.job_id }}"><a href="/jobs/{{ r.job_id }}">{{ r.company }} · {{ r.title }}</a></h2>
+    <p class="lede">{{ m.badge(r.stage) }} {% set age = ago(r.updated_at) %}<span class="dim">{{ 'just now' if age == 'now' else age ~ ' ago' }}</span></p>
+    <p class="reason-box">{{ r.reason or 'No reason recorded.' }}</p>
+
+    {% if r.kind == 'question' and r.forbidden %}
+    <p class="measure">This is an eligibility question. It can't be answered from the website; set it in
+      <code>config/profile.yaml</code> under <code>work_authorization</code>, then re-queue from the CLI.</p>
+    {% elif r.kind == 'question' %}
+    {% set err = error and error_job == r.job_id %}
+    <form method="post" action="/needs-you/{{ r.job_id }}/answer" class="answer">
+      {{ m.csrf_input() }}
+      <label for="ans-{{ r.job_id }}">Your answer to <q>{{ r.question }}</q></label>
+      <p class="hint dim" id="hint-{{ r.job_id }}">Saved once to your profile and reused for this question on every application. Only write what's true.</p>
+      <textarea id="ans-{{ r.job_id }}" name="answer" rows="3" maxlength="2000" required
+        aria-describedby="hint-{{ r.job_id }}{% if err %} err-{{ r.job_id }}{% endif %}"
+        {% if err %}aria-invalid="true"{% endif %}>{{ answer if err else '' }}</textarea>
+      {% if err %}<p class="error" id="err-{{ r.job_id }}" role="alert">{{ error }}</p>{% endif %}
+      <div class="buttons"><button type="submit" class="primary">Save and re-queue</button></div>
+    </form>
+    {% elif r.kind == 'human_step' %}
+    <p>{% if r.posting %}<a class="button" href="{{ r.posting }}" target="_blank" rel="noopener noreferrer">Open posting<span class="vh"> (new tab)</span> ↗</a>{% else %}<span class="dim">No posting URL stored.</span>{% endif %}
+      <span class="dim">Finish it by hand, then record the result from the CLI.</span></p>
+    {% elif r.stage == 'tailor_failed' %}
+    <p class="dim">The resume didn't pass its checks. Re-run tailoring for this job from the CLI.</p>
+    {% endif %}
+  </article>
+</li>
+{% endfor %}
+</ol>
+{% endif %}
+</div>
+{% endblock %}

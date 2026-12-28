@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head><title>Apply - Acme (required checkbox group, FIX 5)</title></head>
+<body>
+  <h1>Apply to Acme</h1>
+  <form id="app_form">
+    <div class="field">
+      <label for="first_name">First Name *</label>
+      <input type="text" id="first_name" name="first_name" required>
+    </div>
+    <div class="field">
+      <label for="email">Email *</label>
+      <input type="email" id="email" name="email" required>
+    </div>
+
+    <fieldset aria-required="true">
+      <legend>Which legacy programming languages have you used professionally? (select all that apply) *</legend>
+      <label><input type="checkbox" id="lang_cobol" name="langs" value="cobol"> COBOL</label>
+      <label><input type="checkbox" id="lang_fortran" name="langs" value="fortran"> FORTRAN</label>
+    </fieldset>
+
+    <div class="field">
+      <label for="resume">Resume/CV *</label>
+      <input type="file" id="resume" name="resume" required>
+    </div>
+
+    <button type="submit">Submit Application</button>
+  </form>
+</body>
+</html>

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block title %}Approvals{% endblock %}
+{% block main %}
+<div class="narrow">
+<div class="page-head">
+  <h1>Approvals</h1>
+  <p class="counter"><span class="num">{{ a.approved }}</span> of {{ a.target }} approved
+    <progress max="{{ a.target }}" value="{{ [a.approved, a.target]|min }}" aria-label="Calibration progress">{{ a.approved }} of {{ a.target }}</progress>
+  </p>
+</div>
+<p class="measure dim">The first {{ a.target }} resumes wait here for you. Reject notes go back into the tailoring rules.{% if a.approved >= a.target %} Calibration is done: new resumes are approved automatically.{% endif %}</p>
+
+{% if error and error_job is none %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+
+{% if not a.rows %}
+<section class="empty">
+  <h2>Nothing waiting for approval</h2>
+  <p>Tailored resumes land here before anything is sent.</p>
+</section>
+{% else %}
+<ol class="plain approvals">
+{% for r in a.rows %}
+<li class="approval" id="job-{{ r.job_id }}">
+  <article aria-labelledby="ap-{{ r.job_id }}">
+    <h2 id="ap-{{ r.job_id }}"><a href="/jobs/{{ r.job_id }}">{{ r.company }} · {{ r.title }}</a></h2>
+    <dl class="facts inline">
+      <div><dt>Fit</dt><dd>{{ m.score(r.fit_score) }}</dd></div>
+      <div><dt>Screen score</dt><dd>{{ m.score(r.screen_score) }}</dd></div>
+      <div><dt>Source</dt><dd>{{ r.source }}</dd></div>
+    </dl>
+    <div class="approval-body">
+      {% if r.resume_url %}
+      <iframe class="pdf" src="{{ r.resume_url }}" title="Resume PDF for {{ r.company }}" loading="lazy"></iframe>
+      {% else %}<p class="error">No resume PDF in data/resumes for this job. Reject it so it gets re-tailored.</p>{% endif %}
+      <div>
+        {% if r.tailor is mapping %}<details><summary>Tailoring report</summary>{{ m.kv(r.tailor) }}</details>{% endif %}
+        <form method="post" action="/approvals/{{ r.job_id }}" class="decide">
+          {{ m.csrf_input() }}
+          {% set err = error and error_job == r.job_id %}
+          <label for="note-{{ r.job_id }}">Note <span class="dim">(required to reject)</span></label>
+          <textarea id="note-{{ r.job_id }}" name="note" rows="3" maxlength="1000"
+            {% if err %}aria-invalid="true" aria-describedby="err-{{ r.job_id }}"{% endif %}>{{ note if err else '' }}</textarea>
+          {% if err %}<p class="error" id="err-{{ r.job_id }}" role="alert">{{ error }}</p>{% endif %}
+          <div class="buttons">
+            {% if r.resume_url %}<button type="submit" name="decision" value="approve" class="primary">Approve</button>{% endif %}
+            <button type="submit" name="decision" value="reject" class="danger">Reject</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </article>
+</li>
+{% endfor %}
+</ol>
+{% endif %}
+</div>
+{% endblock %}

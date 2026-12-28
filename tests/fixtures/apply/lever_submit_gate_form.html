@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head><title>Apply - Lever Submit Gate</title></head>
+<body>
+  <!-- Models the REAL Lever behavior the architect's plan flags as the
+       trigger for "submit click failed: TimeoutError ElementHandle.click":
+       Lever greys out `button[type=submit]` (via the `disabled` DOM
+       property) until every required control on the page has a real value,
+       re-checked on every `input`/`change` event. Combined with ONE
+       required custom-question textarea (Lever's "Type your response" /
+       nearby-sibling-text pattern -- see lever_custom_questions.html) whose
+       answer must come from the SAME truthful answer_for_field/
+       answer_custom_question pipeline used everywhere else. -->
+  <form id="application-form" action="thanks.html" method="get">
+    <li class="application-question">
+      <label>
+        <div class="application-label">Full name<span class="required">✱</span></div>
+        <div class="application-field"><input type="text" data-qa="name-input" name="name" required></div>
+      </label>
+    </li>
+    <li class="application-question">
+      <label>
+        <div class="application-label">Email<span class="required">✱</span></div>
+        <div class="application-field"><input type="email" name="email" required></div>
+      </label>
+    </li>
+    <li class="application-question">
+      <label>
+        <div class="application-label">Resume/CV<span class="required">✱</span></div>
+        <div class="application-field"><input type="file" name="resume" required></div>
+      </label>
+    </li>
+
+    <li class="application-question custom-question">
+      <div>
+        <div class="application-label full-width textarea">
+          <div class="text">What relevant experience do you have with distributed systems?<span class="required">✱</span></div>
+        </div>
+        <div class="application-field full-width required-field">
+          <textarea class="card-field-input" name="cards[gate-test][field1]" required="required"></textarea>
+        </div>
+      </div>
+    </li>
+
+    <button type="submit" data-qa="btn-submit" disabled>Submit application</button>
+  </form>
+
+  <script>
+    // Mirrors Lever's own disable-until-valid submit gate: re-evaluate every
+    // required control on each input/change event and only enable the
+    // button once every one of them has a real value (file inputs: at
+    // least one selected file).
+    function checkValid() {
+      var btn = document.querySelector('button[type=submit]');
+      var reqs = document.querySelectorAll('[required]');
+      var ok = true;
+      reqs.forEach(function (el) {
+        if (el.type === 'file') {
+          if (!el.files || el.files.length === 0) ok = false;
+        } else if (!el.value || !el.value.trim()) {
+          ok = false;
+        }
+      });
+      btn.disabled = !ok;
+    }
+    document.addEventListener('input', checkValid, true);
+    document.addEventListener('change', checkValid, true);
+    document.addEventListener('DOMContentLoaded', checkValid);
+  </script>
+</body>
+</html>

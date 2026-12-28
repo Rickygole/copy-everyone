@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block title %}Board{% endblock %}
+{% block main %}
+<div class="page-head">
+  <h1>Pipeline</h1>
+  <form class="filters" method="get" action="/" role="search" aria-label="Filter jobs">
+    <label>Company <input type="search" name="company" value="{{ f.company }}" autocomplete="off"></label>
+    <label>Source
+      <select name="source">
+        <option value="">All</option>
+        {% for s in sources %}<option value="{{ s }}" {% if s == f.source %}selected{% endif %}>{{ s }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Found since <input type="date" name="since" value="{{ f.since }}"></label>
+    <button type="submit">Filter</button>
+    {% if filtered %}<a href="/">Clear</a>{% endif %}
+  </form>
+</div>
+
+{% if b.total == 0 and b.submitted_total == 0 %}
+<section class="empty">
+  {% if filtered %}
+  <h2>Nothing matches these filters</h2>
+  <p><a href="/">Clear the filters</a> to see every job.</p>
+  {% else %}
+  <h2>No jobs in the pipeline yet</h2>
+  <p>Jobs show up here once sourcing and fit scoring have run. From a terminal:</p>
+  <pre><code>careerops source
+careerops fit</code></pre>
+  {% endif %}
+</section>
+{% else %}
+{% if b.total == 0 %}
+<section class="empty" aria-labelledby="stages-h">
+  <h2 id="stages-h">{% if filtered %}No pipeline jobs match these filters{% else %}No jobs in the v2 pipeline yet{% endif %}</h2>
+  {% if not filtered %}<p>Earlier applications are below. New jobs show up here once fit scoring runs: <code>careerops fit</code></p>{% endif %}
+</section>
+{% else %}
+<p class="dim sort-note">{{ b.total }} in the pipeline · sorted by fit priority (fit score, startup and freshness boosts)</p>
+
+<section aria-labelledby="stages-h">
+  <h2 id="stages-h" class="vh">Stages</h2>
+  <div class="board" role="region" aria-label="Pipeline stages, scrolls sideways" tabindex="0">
+    {% for st in BOARD_STAGES %}
+    {% set rows = b.columns[st] %}
+    <section class="col" aria-labelledby="col-{{ st }}">
+      <h3 id="col-{{ st }}"><span class="dot tone-{{ tone(st) }}" aria-hidden="true"></span>{{ label(st) }} <span class="num dim">{{ rows|length }}</span></h3>
+      {% if rows %}
+      <ul class="cards">
+        {% for r in rows[:limit] %}{{ m.job_card(r) }}{% endfor %}
+      </ul>
+      {% if rows|length > limit %}<p class="more dim">{{ rows|length - limit }} more. Narrow with the filters.</p>{% endif %}
+      {% else %}<p class="col-empty dim">None</p>{% endif %}
+    </section>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section aria-labelledby="outcomes-h">
+  <h2 id="outcomes-h">After submit <span class="num dim">{{ b.submitted_total }}</span></h2>
+  <div class="board lanes" role="region" aria-label="Outcomes, scrolls sideways" tabindex="0">
+    {% for lane in OUTCOME_LANES %}
+    {% set rows = b.lanes[lane] %}
+    <section class="col" aria-labelledby="lane-{{ lane }}">
+      <h3 id="lane-{{ lane }}"><span class="dot tone-{{ tone(lane) }}" aria-hidden="true"></span>{{ label(lane) }} <span class="num dim">{{ rows|length }}</span></h3>
+      {% if rows %}
+      <ul class="cards">{% for r in rows[:limit] %}{{ m.job_card(r, lane=lane) }}{% endfor %}</ul>
+      {% if rows|length > limit %}<p class="more dim">{{ rows|length - limit }} more. See <a href="/outcomes">Outcomes</a>.</p>{% endif %}
+      {% else %}<p class="col-empty dim">None</p>{% endif %}
+    </section>
+    {% endfor %}
+  </div>
+</section>
+
+<section aria-labelledby="off-h" class="off">
+  <h2 id="off-h">Off the board</h2>
+  {% for st in b.off_board %}
+  {% set rows = b.columns[st] %}
+  <details>
+    <summary>{{ m.badge(st) }} <span class="num">{{ rows|length }}</span></summary>
+    {% if rows %}
+    <ul class="cards wide">{% for r in rows[:limit] %}{{ m.job_card(r) }}{% endfor %}</ul>
+    {% if rows|length > limit %}<p class="more dim">{{ rows|length - limit }} more. Narrow with the filters.</p>{% endif %}
+    {% else %}<p class="dim">None</p>{% endif %}
+  </details>
+  {% endfor %}
+</section>
+{% endif %}
+{% endblock %}

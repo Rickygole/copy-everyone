@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Indeed Job Search</title>
+    <link>https://www.indeed.com/</link>
+    <item>
+      <title>Machine Learning Engineer - Cortex AI - Remote</title>
+      <link>https://www.indeed.com/viewjob?jk=aaaa1111</link>
+      <guid>https://www.indeed.com/viewjob?jk=aaaa1111</guid>
+      <source>Cortex AI</source>
+      <description>&lt;p&gt;Build ML models. Remote friendly.&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Data Scientist - Northwind - Boston, MA</title>
+      <link>https://www.indeed.com/viewjob?jk=bbbb2222</link>
+      <guid>https://www.indeed.com/viewjob?jk=bbbb2222</guid>
+      <source>Northwind</source>
+      <description>&lt;p&gt;Analytics role.&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

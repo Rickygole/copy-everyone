@@ -1,0 +1,123 @@
+# profile.example.yaml — TEMPLATE. Copy to profile.yaml (git-ignored) and fill in.
+#   cp config/profile.example.yaml config/profile.yaml
+# profile.yaml holds real PII (name, phone, address, EEO) and is NEVER committed.
+
+identity:
+  full_name: "First Last"
+  first_name: "First"
+  last_name: "Last"
+  # Email used on applications AND as the daily-digest recipient.
+  email: "you@example.edu"
+  phone: "(000) 000-0000"
+
+address:
+  line1: "123 Example St"
+  line2: ""
+  city: "City"
+  state: "ST"
+  postal_code: "00000"
+  country: "United States"
+
+links:
+  linkedin: "TODO: https://www.linkedin.com/in/your-handle"
+  github: "TODO: https://github.com/your-handle"
+  website: "TODO: https://your-site.com"
+  google_scholar: "TODO: https://scholar.google.com/citations?user=..."
+
+work_authorization:
+  authorized_us: true          # authorized to work in the US
+  requires_sponsorship: false  # no sponsorship needed
+  # Standard screener phrasing:
+  authorized_statement: "I am authorized to work in the United States."
+  sponsorship_statement: "No, I do not now or in the future require sponsorship."
+
+availability:
+  earliest_start: "YYYY-MM-DD"
+  notice_period: "Immediately available"
+
+# EEO / demographic answers (used to auto-fill voluntary self-ID sections).
+eeo:
+  gender: "Male"                 # e.g. Male / Female / Non-binary / Decline
+  race_ethnicity: "Asian"        # e.g. Asian / South Asian
+  hispanic_latino: false
+  veteran_status: "I am not a protected veteran"
+  disability_status: "No, I do not have a disability"
+
+# Compensation. TODO: set a real target number before going live.
+compensation:
+  salary_target_usd: null        # TODO: e.g. 150000
+  salary_currency: "USD"
+  salary_statement: "Open to discussion based on total compensation and role scope."
+
+preferences:
+  remote_preferred: true
+  willing_to_relocate: true
+  desired_locations: ["Remote", "United States"]
+
+# Short, reusable answers for common free-text screener questions. The LLM may
+# rephrase these to match a specific question, but never invents facts.
+screener_defaults:
+  why_interested: >
+    I am an M.S. machine-learning researcher with a first-author publication
+    record in LLM evaluation, reinforcement learning, and empirical ML. I am
+    drawn to roles where rigorous evaluation and real deployment behavior matter.
+  years_experience_ml: "3"
+  highest_degree: "M.S. (in progress, expected Dec 2026)"
+  pronouns: "he/him"
+
+# Screener preferences -- top recurring required-question CLASSES resolved to
+# a truthful, CONFIGURED default before the generic LLM/snap fallback (see
+# apply/base.py's answer_custom_question/answer_for_field). Fill each with
+# something YOU actually confirmed -- a key left blank/null (or an unfilled
+# "TODO: ..." placeholder, same convention as the links above) falls through
+# to the existing deterministic/LLM path, or an honest blank -> needs_human.
+# NEVER fill in a guess just to make a field non-empty.
+screener:
+  # How you actually found these postings, e.g. "Company website" if you're
+  # sourcing straight from each employer's own job board, or "LinkedIn" /
+  # "Indeed" / "Referral" if that's genuinely how you find roles.
+  how_heard: "TODO: e.g. Company website"
+  # Your real availability / desired start date, phrased however you like --
+  # this is typed verbatim into free-text availability questions.
+  availability: "TODO: e.g. December 2026"
+  # Separate month/year sub-fields some forms use to ask the same thing.
+  start_date_month: "TODO: e.g. December"
+  start_date_year: "TODO: e.g. 2026"
+  # A plain number (no currency symbol), e.g. "150000".
+  desired_salary: "TODO: e.g. 150000"
+  pronouns: "TODO: e.g. He/Him or She/Her or They/Them"
+  # Years of PROFESSIONAL (post-grad) work experience. Leave blank ("") on
+  # purpose if you don't want to answer this without confirming a real
+  # number first -- it will NEVER be guessed; an unset value surfaces as an
+  # honest needs_human instead of a fabricated figure.
+  years_professional_experience: ""
+
+  # Domains you have EXPLICITLY confirmed having experience in. Used ONLY to
+  # answer a "Do you have experience in <domain>?" yes/no screener question with
+  # a truthful, reliable "Yes" instead of the flaky LLM fallback. NOT a general
+  # skills list. Add a domain here ONLY if it is genuinely true for you -- a
+  # domain NOT listed is left to the honest blank -> needs_human path, never a
+  # guessed Yes/No. Default empty. Example:
+  #   confirmed_experience_domains:
+  #     - "risk data science"
+  #     - "risk-related modeling"
+  confirmed_experience_domains: []
+
+# Professional references. DEFAULT EMPTY -- NEVER fabricated. Only add REAL
+# people who have agreed to be a reference for you; a slot with no entry here
+# is left BLANK on a form's "Reference 1/2/3" contact fields (-> honest
+# needs_human) rather than an invented name/email/phone.
+references: []
+# Example entry (uncomment + fill in with REAL people once collected):
+# references:
+#   - name: "Jane Doe"
+#     email: "jane@example.com"
+#     phone: "(555) 555-5555"
+#     relationship: "Former Manager"
+#     title: "Engineering Manager"
+#     company: "Example Corp"
+
+# Master resume source of truth.
+resume:
+  master_pdf: "data/master_resume.pdf"
+  master_json: "data/master_resume.json"

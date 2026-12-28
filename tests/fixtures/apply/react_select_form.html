@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html>
+<head><title>Apply - Acme (react-select)</title></head>
+<body>
+  <h1>Apply to Acme</h1>
+  <!--
+    Replicates a Greenhouse "job-boards" application form: Country, work
+    authorization, sponsorship, and a free-text-ish question are react-select
+    custom dropdowns (div.select__container + input.select__input[role=combobox]),
+    NOT native <select>. The selected value shows as div.select__single-value.
+  -->
+  <form id="app_form">
+    <!-- plain required text fields -->
+    <div class="field">
+      <label for="first_name">First Name *</label>
+      <input type="text" id="first_name" name="first_name" required>
+    </div>
+    <div class="field">
+      <label for="last_name">Last Name</label>
+      <input type="text" id="last_name" name="last_name">
+    </div>
+    <div class="field">
+      <label for="email">Email *</label>
+      <input type="email" id="email" name="email" required>
+    </div>
+    <div class="field">
+      <label for="phone">Phone</label>
+      <input type="tel" id="phone" name="phone">
+    </div>
+
+    <!-- react-select: Country (required) -->
+    <div class="select__container" data-field="country">
+      <label class="select__label" id="country-label">Country</label>
+      <div class="select__control">
+        <div class="select__placeholder">Select...</div>
+        <input class="select__input" role="combobox" id="country"
+               aria-label="country-label" aria-required="true"
+               autocomplete="off" type="text">
+      </div>
+      <div class="select__menu" style="display:none"></div>
+    </div>
+
+    <!-- react-select: work authorization (required, Yes/No) -->
+    <div class="select__container" data-field="work_auth">
+      <label class="select__label" id="work_auth-label">Are you legally authorized to work in the United States?</label>
+      <div class="select__control">
+        <div class="select__placeholder">Select...</div>
+        <input class="select__input" role="combobox" id="work_auth"
+               aria-label="work_auth-label" aria-required="true"
+               autocomplete="off" type="text">
+      </div>
+      <div class="select__menu" style="display:none"></div>
+    </div>
+
+    <!-- react-select: sponsorship (required, Yes/No) -->
+    <div class="select__container" data-field="sponsorship">
+      <label class="select__label" id="sponsorship-label">Will you now or in the future require immigration sponsorship for employment?</label>
+      <div class="select__control">
+        <div class="select__placeholder">Select...</div>
+        <input class="select__input" role="combobox" id="sponsorship"
+               aria-label="sponsorship-label" aria-required="true"
+               autocomplete="off" type="text">
+      </div>
+      <div class="select__menu" style="display:none"></div>
+    </div>
+
+    <!-- react-select: free-text-ish (optional) -> LLM answer snapped to options -->
+    <div class="select__container" data-field="team">
+      <label class="select__label" id="team-label">Which team excites you most?</label>
+      <div class="select__control">
+        <div class="select__placeholder">Select...</div>
+        <input class="select__input" role="combobox" id="team"
+               aria-label="team-label" autocomplete="off" type="text">
+      </div>
+      <div class="select__menu" style="display:none"></div>
+    </div>
+
+    <!-- resume upload (required) -->
+    <div class="field">
+      <label for="resume">Resume/CV *</label>
+      <input type="file" id="resume" name="resume" required>
+    </div>
+
+    <div id="errbox"></div>
+    <button type="submit">Submit Application</button>
+  </form>
+
+  <script>
+    // --- react-select option data, keyed by the combobox input id ---
+    var DATA = {
+      country: ["United States +1", "Canada +1", "United Kingdom +44", "Germany +49"],
+      work_auth: ["Yes", "No"],
+      sponsorship: ["Yes", "No"],
+      team: ["Research", "Engineering", "Product"]
+    };
+
+    function render(container) {
+      var input = container.querySelector('.select__input');
+      var field = input.id;
+      var menu = container.querySelector('.select__menu');
+      var q = (input.value || '').trim().toLowerCase();
+      var opts = (DATA[field] || []).filter(function (o) {
+        return !q || o.toLowerCase().indexOf(q) !== -1;
+      });
+      menu.innerHTML = '';
+      opts.forEach(function (o, idx) {
+        var div = document.createElement('div');
+        div.className = 'select__option';
+        div.id = 'react-select-' + field + '-option-' + idx;
+        div.textContent = o;
+        if (idx === 0) div.className += ' select__option--is-focused';
+        // Use mousedown+preventDefault so the input doesn't blur before select.
+        div.addEventListener('mousedown', function (e) {
+          e.preventDefault();
+          select(container, o);
+        });
+        menu.appendChild(div);
+      });
+    }
+
+    function open(container) {
+      container.querySelector('.select__menu').style.display = 'block';
+      render(container);
+    }
+
+    function close(container) {
+      container.querySelector('.select__menu').style.display = 'none';
+    }
+
+    function select(container, value) {
+      var control = container.querySelector('.select__control');
+      var input = container.querySelector('.select__input');
+      var sv = control.querySelector('.select__single-value');
+      if (!sv) {
+        sv = document.createElement('div');
+        sv.className = 'select__single-value';
+        control.insertBefore(sv, input);
+      }
+      sv.textContent = value;
+      var ph = control.querySelector('.select__placeholder');
+      if (ph) ph.style.display = 'none';
+      input.value = '';
+      close(container);
+    }
+
+    document.querySelectorAll('.select__container').forEach(function (container) {
+      var control = container.querySelector('.select__control');
+      var input = container.querySelector('.select__input');
+      control.addEventListener('click', function () { open(container); input.focus(); });
+      input.addEventListener('focus', function () { open(container); });
+      input.addEventListener('input', function () { open(container); });
+      input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          var first = container.querySelector('.select__menu .select__option');
+          if (first) select(container, first.textContent);
+        } else if (e.key === 'Escape') {
+          close(container);
+        }
+      });
+    });
+
+    // --- Submit gating: navigate to thanks ONLY when every required control is
+    //     satisfied (required text + file + every required react-select has a
+    //     committed single-value); otherwise surface a role=alert error. ---
+    (function () {
+      var form = document.getElementById('app_form');
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var missing = [];
+        function req(ok, name) { if (!ok) missing.push(name); }
+        req(document.getElementById('first_name').value.trim(), 'First Name');
+        req(document.getElementById('email').value.trim(), 'Email');
+        req(document.getElementById('resume').files.length > 0, 'Resume/CV');
+        document.querySelectorAll('.select__container').forEach(function (c) {
+          var input = c.querySelector('.select__input');
+          if (input.getAttribute('aria-required') !== 'true') return;
+          var sv = c.querySelector('.select__single-value');
+          var lbl = c.querySelector('.select__label');
+          req(sv && sv.textContent.trim(), lbl ? lbl.textContent : 'field');
+        });
+        var box = document.getElementById('errbox');
+        if (missing.length) {
+          box.setAttribute('role', 'alert');
+          box.setAttribute('aria-invalid', 'true');
+          box.textContent = missing.map(function (m) { return m + ' is required'; }).join('. ');
+          return;
+        }
+        window.location.href = 'thanks.html';
+      });
+    })();
+  </script>
+</body>
+</html>

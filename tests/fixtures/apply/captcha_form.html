@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head><title>Apply - Protected</title></head>
+<body>
+  <!-- A genuinely VISIBLE reCAPTCHA v2 checkbox (no data-size="invisible"),
+       sized like the real widget so the live-visibility check in
+       _driver._captcha_actively_blocking treats it as a real, human-required
+       challenge -- unlike an invisible v3 badge (see
+       captcha_invisible_v3_form.html), which must NOT block. -->
+  <div class="g-recaptcha" data-sitekey="fake-site-key"
+       style="display:block;width:304px;height:78px;"></div>
+  <form id="application_form" action="thanks.html" method="get">
+    <div class="field">
+      <label for="first_name">First Name *</label>
+      <input type="text" id="first_name" name="job_application[first_name]" required>
+    </div>
+    <div class="field">
+      <label for="email">Email *</label>
+      <input type="email" id="email" name="job_application[email]" required>
+    </div>
+    <button type="submit" id="submit_app">Submit Application</button>
+  </form>
+</body>
+</html>

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head><title>Apply - No confirmation</title></head>
+<body>
+  <h1>Application</h1>
+  <form onsubmit="return false;">
+    <div class="field">
+      <label for="first_name">First Name *</label>
+      <input type="text" id="first_name" name="first_name" required>
+    </div>
+    <div class="field">
+      <label for="email">Email *</label>
+      <input type="email" id="email" name="email" required>
+    </div>
+    <div class="field">
+      <label for="resume">Resume *</label>
+      <input type="file" id="resume" name="resume" required>
+    </div>
+    <!-- Submit does nothing: no navigation, no thank-you text, no error. -->
+    <button type="submit" id="submit_app">Submit Application</button>
+  </form>
+</body>
+</html>

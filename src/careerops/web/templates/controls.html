@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block title %}Controls{% endblock %}
+{% block main %}
+<div class="narrow">
+<h1>Controls</h1>
+
+<section aria-labelledby="stop-h" class="panel {% if stop_on %}panel-danger{% endif %}">
+  <h2 id="stop-h">Kill switch</h2>
+  {% if stop_on %}
+  <p><span class="badge tone-danger">STOP is on</span> No submits will happen, on any path.</p>
+  <p>To clear it, run this in a terminal. The website can't clear it on purpose.</p>
+  <pre><code>rm {{ stop_path }}</code></pre>
+  {% else %}
+  <p><span class="badge tone-success">Running</span> Submits are allowed within the caps below.</p>
+  <form method="post" action="/controls/stop">
+    {{ m.csrf_input() }}
+    <button type="submit" class="danger">Stop all submits</button>
+  </form>
+  <p class="dim">Creates <code>{{ stop_path }}</code>. Only the CLI can clear it.</p>
+  {% endif %}
+</section>
+
+{% if circuit_open %}
+<section aria-labelledby="circ-h" class="panel panel-danger">
+  <h2 id="circ-h">Circuit breaker</h2>
+  <p><span class="badge tone-danger">Open</span> The last 5 submit attempts all ended without a submit, so submits are paused.</p>
+  <p>Look at the recent jobs in <a href="/needs-you">Needs you</a>, then resume from a terminal:</p>
+  <pre><code>careerops circuit-reset</code></pre>
+</section>
+{% endif %}
+
+<section aria-labelledby="chrome-h" class="panel {% if chrome and chrome.needs_user %}panel-danger{% endif %}">
+  <h2 id="chrome-h">Chrome applier</h2>
+  {% if chrome %}
+  <p>{% if chrome.needs_user %}<span class="badge tone-danger">Needs you</span>{% elif chrome.state == 'ok' %}<span class="badge tone-success">OK</span>{% else %}<span class="badge tone-muted">{{ chrome.state }}</span>{% endif %}
+    {{ chrome.detail }}</p>
+  <p class="dim">Last run {{ chrome.at }}. Log: <code>data/logs/chrome_cycle.log</code></p>
+  {% else %}
+  <p class="dim">No scheduled Chrome run yet.</p>
+  {% endif %}
+</section>
+
+<section aria-labelledby="caps-h">
+  <h2 id="caps-h">Limits</h2>
+  <dl class="facts">
+    <div><dt>Live submit</dt><dd>{% if live %}<span class="badge tone-success">Enabled</span>{% else %}<span class="badge tone-muted">Off</span> <span class="dim">CAREEROPS_ALLOW_LIVE_SUBMIT isn't true</span>{% endif %}</dd></div>
+    <div><dt>Submitted today</dt><dd><span class="num">{{ applied_today }}</span> of {{ caps.daily_cap if caps.daily_cap is defined else '?' }} daily cap</dd></div>
+    <div><dt>Per company</dt><dd>{{ caps.per_company_cap if caps.per_company_cap is defined else '?' }}</dd></div>
+    <div><dt>Claude calls today</dt><dd><span class="num">{{ s.calls }}</span> of {{ s.budget if s.budget is not none else '?' }}</dd></div>
+  </dl>
+  <p class="dim">Change these in <code>config/search.yaml</code>.</p>
+</section>
+
+<section aria-labelledby="src-h">
+  <h2 id="src-h">Sources</h2>
+  {% if sources_on %}
+  <ul class="plain sources">
+    {% for name, on in sources_on|dictsort %}
+    <li>{% if on is sameas true %}<span class="badge tone-success">On</span>{% elif on is sameas false %}<span class="badge tone-muted">Off</span>{% else %}<span class="badge tone-danger">Error</span>{% endif %} {{ name }}{% if on is string %}: {{ on }}{% endif %}</li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="dim">No sources configured.</p>{% endif %}
+</section>
+</div>
+{% endblock %}

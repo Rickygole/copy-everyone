@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head><title>Apply - Acme (react-select with remix-css secondary inputs)</title></head>
+<body>
+  <h1>Apply to Acme</h1>
+  <!--
+    Reproduces BUG 1 exactly as diagnosed on the real Greenhouse form: each
+    required react-select holds TWO inner inputs, BOTH marked required and BOTH
+    always reporting an EMPTY .value:
+      * the primary  input.select__input#<id>  (role=combobox, aria-required)
+      * a secondary  input.remix-css-*          (aria-required + required) with an
+        EMPTY label and NO id/name/aria-label/placeholder (so it is NOT locatable
+        by the driver's selector builder).
+    The chosen value lives in the sibling div.select__single-value, never in an
+    input. The OLD required-completeness check flagged the (non-locatable,
+    empty-value) secondary input as "still empty", holding a fully-filled form at
+    needs_human. This fixture is STATIC: the Country select already has a
+    committed single-value; the Location select has none.
+  -->
+  <form id="app_form">
+    <div class="field">
+      <label for="first_name">First Name *</label>
+      <input type="text" id="first_name" name="first_name" value="Jane" required>
+    </div>
+
+    <!-- FILLED react-select: committed single-value present -->
+    <div class="select__container" data-field="country">
+      <label class="select__label" id="country-label">Country *</label>
+      <div class="select__control">
+        <div class="select__single-value">United States</div>
+        <input class="select__input" role="combobox" id="country"
+               aria-label="country-label" aria-required="true" value="" type="text">
+        <!-- secondary hidden input: required, empty, NOT locatable -->
+        <input class="remix-css-1a2b3c" aria-required="true" required value="" type="text">
+      </div>
+      <div class="select__menu" style="display:none"></div>
+    </div>
+
+    <!-- UNFILLED react-select: no single-value -> genuinely missing -->
+    <div class="select__container" data-field="location">
+      <label class="select__label" id="location-label">Location *</label>
+      <div class="select__control">
+        <div class="select__placeholder">Select...</div>
+        <input class="select__input" role="combobox" id="candidate-location"
+               aria-label="location-label" aria-required="true" value="" type="text">
+        <input class="remix-css-9z8y7x" aria-required="true" required value="" type="text">
+      </div>
+      <div class="select__menu" style="display:none"></div>
+    </div>
+
+    <button type="submit">Submit Application</button>
+  </form>
+</body>
+</html>

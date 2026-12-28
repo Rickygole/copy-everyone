@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head><title>Apply - Writing Sample</title></head>
+<body>
+  <form id="application_form">
+    <div class="field">
+      <label for="first_name">First Name *</label>
+      <input type="text" id="first_name" name="first_name" required>
+    </div>
+    <div class="field">
+      <label for="last_name">Last Name *</label>
+      <input type="text" id="last_name" name="last_name" required>
+    </div>
+    <div class="field">
+      <label for="email">Email *</label>
+      <input type="email" id="email" name="email" required>
+    </div>
+    <div class="field">
+      <label for="resume">Resume/CV *</label>
+      <input type="file" id="resume" name="resume" required>
+    </div>
+    <div class="field">
+      <label for="writing_sample">Please upload a writing sample</label>
+      <input type="file" id="writing_sample" name="writing_sample">
+    </div>
+    <div id="errbox"></div>
+    <button type="submit" id="submit_app">Submit Application</button>
+  </form>
+
+  <div id="confirmation" style="display:none">
+    <h1>Thank you for applying</h1>
+    <p>Your application has been received.</p>
+  </div>
+
+  <script>
+    (function () {
+      var form = document.getElementById('application_form');
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var missing = [];
+        function req(ok, name) { if (!ok) missing.push(name); }
+        req(document.getElementById('first_name').value.trim(), 'First Name');
+        req(document.getElementById('last_name').value.trim(), 'Last Name');
+        req(document.getElementById('email').value.trim(), 'Email');
+        req(document.getElementById('resume').files.length > 0, 'Resume/CV');
+        var box = document.getElementById('errbox');
+        if (missing.length) {
+          box.setAttribute('role', 'alert');
+          box.setAttribute('aria-invalid', 'true');
+          box.textContent = missing.map(function (m) { return m + ' is required'; }).join('. ');
+          return;
+        }
+        document.getElementById('application_form').style.display = 'none';
+        document.getElementById('confirmation').style.display = 'block';
+      });
+    })();
+  </script>
+</body>
+</html>

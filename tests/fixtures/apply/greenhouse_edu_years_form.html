@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head><title>Apply - Greenhouse Education Years</title></head>
+<body>
+  <!-- Real Greenhouse education-block markup (structure + class names copied
+       verbatim from a LIVE page.content() fetch of job-boards.greenhouse.io/
+       appier/jobs/8076142), trimmed to the minimum needed to reproduce the
+       incident: "Start date year" / "End date year" are plain
+       <input type="number"> controls (NOT a <select>, despite the name),
+       aria-labeled exactly that -- a non-numeric essay answer silently fails
+       every fill strategy on a number input, leaving both genuinely empty. -->
+  <form id="application_form" action="thanks.html" method="get">
+    <div class="field">
+      <label for="first_name">First Name *</label>
+      <input type="text" id="first_name" name="job_application[first_name]" required>
+    </div>
+    <div class="field">
+      <label for="email">Email *</label>
+      <input type="email" id="email" name="job_application[email]" required>
+    </div>
+    <div class="field">
+      <label for="resume">Resume/CV *</label>
+      <input type="file" id="resume" name="job_application[resume]" required>
+    </div>
+
+    <div class="text-input-wrapper"><div class="input-wrapper input-wrapper--outside-label">
+      <label id="start-year--0-label" for="start-year--0" class="label label--outside-label">Start date year<span aria-hidden="true">*</span></label>
+      <input id="start-year--0" class="input input--outside-label input__single-line" aria-label="Start date year"
+             aria-required="true" type="number" value="" required>
+    </div></div>
+    <div class="text-input-wrapper"><div class="input-wrapper input-wrapper--outside-label">
+      <label id="end-year--0-label" for="end-year--0" class="label label--outside-label">End date year<span aria-hidden="true">*</span></label>
+      <input id="end-year--0" class="input input--outside-label input__single-line" aria-label="End date year"
+             aria-required="true" type="number" value="" required>
+    </div></div>
+
+    <button type="submit" id="submit_app">Submit Application</button>
+  </form>
+</body>
+</html>

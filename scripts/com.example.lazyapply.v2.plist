@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- lazy-apply v2 cycle at 07:00, 12:00 and 17:00. caffeinate keeps the Mac awake
+     while a cycle runs. Install with scripts/install_v2_launchd.sh. -->
+<plist version="1.0">
+<dict>
+    <key>Label</key><string>com.example.lazyapply.v2</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/bin/caffeinate</string><string>-i</string>
+        <string>/bin/bash</string><string>__REPO__/scripts/v2_cycle.sh</string>
+    </array>
+    <key>StartCalendarInterval</key>
+    <array>
+        <dict><key>Hour</key><integer>23</integer><key>Minute</key><integer>50</integer></dict>
+        <dict><key>Hour</key><integer>2</integer><key>Minute</key><integer>30</integer></dict>
+        <dict><key>Hour</key><integer>5</integer><key>Minute</key><integer>30</integer></dict>
+        <dict><key>Hour</key><integer>8</integer><key>Minute</key><integer>0</integer></dict>
+        <dict><key>Hour</key><integer>9</integer><key>Minute</key><integer>30</integer></dict>
+        <dict><key>Hour</key><integer>12</integer><key>Minute</key><integer>0</integer></dict>
+        <dict><key>Hour</key><integer>14</integer><key>Minute</key><integer>30</integer></dict>
+        <dict><key>Hour</key><integer>17</integer><key>Minute</key><integer>0</integer></dict>
+        <dict><key>Hour</key><integer>19</integer><key>Minute</key><integer>30</integer></dict>
+        <dict><key>Hour</key><integer>22</integer><key>Minute</key><integer>0</integer></dict>
+    </array>
+    <key>RunAtLoad</key><false/>
+    <key>StandardOutPath</key><string>__REPO__/data/logs/v2.launchd.out.log</string>
+    <key>StandardErrorPath</key><string>__REPO__/data/logs/v2.launchd.err.log</string>
+    <key>WorkingDirectory</key><string>__REPO__</string>
+</dict>
+</plist>

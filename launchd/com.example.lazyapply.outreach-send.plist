@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- lazy-apply recruiter outreach SEND, polled every 15 min. The command
+     self-gates to 08:00-10:00 America/New_York on weekdays (not machine time), respects STOP, 30-90 s between emails.
+     Install: cp launchd/com.example.lazyapply.outreach-send.plist ~/Library/LaunchAgents/
+              launchctl load ~/Library/LaunchAgents/com.example.lazyapply.outreach-send.plist -->
+<plist version="1.0">
+<dict>
+    <key>Label</key><string>com.example.lazyapply.outreach-send</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/bin/caffeinate</string><string>-i</string>
+        <string>/Users/YOUR_USER/.local/bin/uv</string><string>run</string>
+        <string>careerops</string><string>outreach-send</string>
+    </array>
+    <!-- every 15 minutes, all day: launchd calendar times use the MACHINE zone, so the code does
+         the 08:00-10:00 America/New_York gating itself. A Mac that wakes late still sends on its
+         first tick before 10:00 ET; ticks outside the window do nothing. -->
+    <key>StartInterval</key><integer>900</integer>
+    <key>EnvironmentVariables</key>
+    <dict><key>PATH</key><string>/Users/YOUR_USER/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string></dict>
+    <key>RunAtLoad</key><false/>
+    <key>StandardOutPath</key><string>/Users/YOUR_USER/lazy-apply/data/logs/outreach-send.launchd.out.log</string>
+    <key>StandardErrorPath</key><string>/Users/YOUR_USER/lazy-apply/data/logs/outreach-send.launchd.err.log</string>
+    <key>WorkingDirectory</key><string>/Users/YOUR_USER/lazy-apply</string>
+</dict>
+</plist>

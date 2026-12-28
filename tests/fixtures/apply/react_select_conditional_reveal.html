@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html>
+<head><title>Apply - Acme (Greenhouse EEO, conditional reveal)</title></head>
+<body>
+  <h1>Apply to Acme — EEO Questions (conditional reveal)</h1>
+  <!--
+    Reproduces the REAL root cause proven live against PitchBook's Greenhouse
+    form: answering "Are you Hispanic/Latino?" makes Greenhouse insert a BRAND
+    NEW "Please identify your race" react-select container into the DOM right
+    after it -- shifting every later container (Veteran Status, and the LAST
+    field, Disability Status) down by one position. A filler that snapshots
+    `document.querySelectorAll('.select__container')`'s COUNT once and then
+    iterates a fixed index range silently never reaches the new last index, so
+    Disability Status -- the field this fixture targets -- is left unfilled
+    even though its answer and its option list are both perfectly resolvable.
+  -->
+  <form id="app_form">
+    <div class="field">
+      <label for="first_name">First Name *</label>
+      <input type="text" id="first_name" name="first_name" required>
+    </div>
+    <div class="field">
+      <label for="email">Email *</label>
+      <input type="email" id="email" name="email" required>
+    </div>
+
+    <!-- Gender (required) -->
+    <div class="select__container" data-field="gender">
+      <label class="select__label" id="gender-label">Gender *</label>
+      <div class="select__control select__value-container">
+        <div class="select__placeholder">Select...</div>
+        <input class="select__input" role="combobox" id="gender"
+               aria-label="gender-label" aria-required="true"
+               autocomplete="off" type="text">
+      </div>
+      <div class="select__menu" style="display:none"></div>
+    </div>
+
+    <!-- Hispanic/Latino (required) -- answering it inserts the "race" field. -->
+    <div class="select__container" data-field="hispanic_ethnicity">
+      <label class="select__label" id="hispanic_ethnicity-label">Are you Hispanic/Latino? *</label>
+      <div class="select__control select__value-container">
+        <div class="select__placeholder">Select...</div>
+        <input class="select__input" role="combobox" id="hispanic_ethnicity"
+               aria-label="hispanic_ethnicity-label" aria-required="true"
+               autocomplete="off" type="text">
+      </div>
+      <div class="select__menu" style="display:none"></div>
+    </div>
+
+    <!-- Veteran Status (required) -->
+    <div class="select__container" data-field="veteran_status">
+      <label class="select__label" id="veteran_status-label">Veteran Status *</label>
+      <div class="select__control select__value-container">
+        <div class="select__placeholder">Select...</div>
+        <input class="select__input" role="combobox" id="veteran_status"
+               aria-label="veteran_status-label" aria-required="true"
+               autocomplete="off" type="text">
+      </div>
+      <div class="select__menu" style="display:none"></div>
+    </div>
+
+    <!-- Disability Status (required) -- the LAST react-select on the page,
+         exactly like the real PitchBook form; this is the field the bug
+         silently skipped once the race container shifted everything down. -->
+    <div class="select__container" data-field="disability_status">
+      <label class="select__label" id="disability_status-label">Disability Status *</label>
+      <div class="select__control select__value-container">
+        <div class="select__placeholder">Select...</div>
+        <input class="select__input" role="combobox" id="disability_status"
+               aria-label="disability_status-label" aria-required="true"
+               autocomplete="off" type="text">
+      </div>
+      <div class="select__menu" style="display:none"></div>
+    </div>
+
+    <div class="field">
+      <label for="resume">Resume/CV *</label>
+      <input type="file" id="resume" name="resume" required>
+    </div>
+
+    <div id="errbox"></div>
+    <button type="submit">Submit Application</button>
+  </form>
+
+  <script>
+    var DATA = {
+      gender: ["Male", "Female", "Decline to self-identify"],
+      hispanic_ethnicity: ["Yes", "No", "I don't wish to answer"],
+      race: ["Asian", "Black or African American", "White",
+             "Decline to self-identify"],
+      veteran_status: ["I am a protected veteran", "I am not a protected veteran",
+                        "I don't wish to answer"],
+      disability_status: ["Yes, I have a disability, or have had one in the past",
+                           "No, I do not have a disability and have not had one in the past",
+                           "I do not want to answer"]
+    };
+
+    function render(container) {
+      var input = container.querySelector('.select__input');
+      var menu = container.querySelector('.select__menu');
+      var q = (input.value || '').trim().toLowerCase();
+      var opts = (DATA[input.id] || []).filter(function (o) {
+        return !q || o.toLowerCase().indexOf(q) !== -1;
+      });
+      menu.innerHTML = '';
+      opts.forEach(function (o, i) {
+        var div = document.createElement('div');
+        div.className = 'select__option' + (i === 0 ? ' select__option--is-focused' : '');
+        div.textContent = o;
+        div.addEventListener('mousedown', function (e) { e.preventDefault(); select(container, o); });
+        menu.appendChild(div);
+      });
+    }
+
+    // Builds (and wires up) a brand-new react-select container identical in
+    // shape to the others -- this is what Greenhouse does when it reveals the
+    // "Please identify your race" field right after Hispanic/Latino is answered.
+    function makeRaceContainer() {
+      var c = document.createElement('div');
+      c.className = 'select__container';
+      c.setAttribute('data-field', 'race');
+      c.innerHTML =
+        '<label class="select__label" id="race-label">Please identify your race *</label>' +
+        '<div class="select__control select__value-container">' +
+        '<div class="select__placeholder">Select...</div>' +
+        '<input class="select__input" role="combobox" id="race" ' +
+        'aria-label="race-label" aria-required="true" autocomplete="off" type="text">' +
+        '</div>' +
+        '<div class="select__menu" style="display:none"></div>';
+      wireContainer(c);
+      return c;
+    }
+
+    function select(container, value) {
+      var control = container.querySelector('.select__control');
+      var input = container.querySelector('.select__input');
+      var ph = control.querySelector('.select__placeholder');
+      var sv = control.querySelector('.select__single-value');
+      if (!sv) {
+        sv = document.createElement('div');
+        sv.className = 'select__single-value';
+        control.insertBefore(sv, input);
+      }
+      sv.textContent = value;
+      if (ph) ph.style.display = 'none';
+      input.value = '';
+      container.querySelector('.select__menu').style.display = 'none';
+
+      // The conditional reveal: answering Hispanic/Latino inserts the "race"
+      // container right after it (once), shifting every later container.
+      if (input.id === 'hispanic_ethnicity' && !document.querySelector('[data-field="race"]')) {
+        container.insertAdjacentElement('afterend', makeRaceContainer());
+      }
+    }
+
+    function wireContainer(container) {
+      var control = container.querySelector('.select__control');
+      var input = container.querySelector('.select__input');
+      function open() { container.querySelector('.select__menu').style.display = 'block'; render(container); }
+      control.addEventListener('click', function () { open(); input.focus(); });
+      input.addEventListener('focus', open);
+      input.addEventListener('input', function () { open(); });
+      input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          var first = container.querySelector('.select__menu .select__option');
+          if (first) select(container, first.textContent);
+        } else if (e.key === 'Escape') {
+          container.querySelector('.select__menu').style.display = 'none';
+        }
+      });
+    }
+
+    document.querySelectorAll('.select__container').forEach(wireContainer);
+
+    (function () {
+      var form = document.getElementById('app_form');
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var missing = [];
+        function req(ok, name) { if (!ok) missing.push(name); }
+        req(document.getElementById('first_name').value.trim(), 'First Name');
+        req(document.getElementById('email').value.trim(), 'Email');
+        req(document.getElementById('resume').files.length > 0, 'Resume/CV');
+        document.querySelectorAll('.select__container').forEach(function (c) {
+          var input = c.querySelector('.select__input');
+          if (input.getAttribute('aria-required') !== 'true') return;
+          var sv = c.querySelector('.select__single-value');
+          var lbl = c.querySelector('.select__label');
+          req(sv && sv.textContent.trim(), lbl ? lbl.textContent : 'field');
+        });
+        var box = document.getElementById('errbox');
+        if (missing.length) {
+          box.setAttribute('role', 'alert');
+          box.setAttribute('aria-invalid', 'true');
+          box.textContent = missing.map(function (m) { return m + ' is required'; }).join('. ');
+          return;
+        }
+        window.location.href = 'thanks.html';
+      });
+    })();
+  </script>
+</body>
+</html>

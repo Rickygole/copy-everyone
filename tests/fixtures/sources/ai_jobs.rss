@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>ai-jobs.net latest jobs</title>
+    <link>https://ai-jobs.net/</link>
+    <description>The go-to job site in AI, ML, Data Science and Big Data.</description>
+    <item>
+      <title>Acme AI: Senior Machine Learning Engineer</title>
+      <link>https://ai-jobs.net/job/1001-senior-machine-learning-engineer/</link>
+      <guid>https://ai-jobs.net/job/1001</guid>
+      <description>&lt;p&gt;Work on LLM fine-tuning and evaluation.&lt;/p&gt;&lt;p&gt;Location: Remote - US&lt;/p&gt;</description>
+      <category>Remote</category>
+      <category>Machine Learning</category>
+    </item>
+    <item>
+      <title>Research Scientist at Beacon Labs</title>
+      <link>https://ai-jobs.net/job/1002-research-scientist/</link>
+      <guid>https://ai-jobs.net/job/1002</guid>
+      <description>&lt;p&gt;Reinforcement learning research.&lt;/p&gt;</description>
+      <category>New York</category>
+    </item>
+    <item>
+      <title>Data Scientist</title>
+      <link>https://ai-jobs.net/job/1003-data-scientist/</link>
+      <guid>https://ai-jobs.net/job/1003</guid>
+      <description>&lt;p&gt;Analytics and modeling.&lt;/p&gt;&lt;p&gt;Location: Austin, TX&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

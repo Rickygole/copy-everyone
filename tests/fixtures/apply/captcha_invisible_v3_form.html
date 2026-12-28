@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head><title>Apply - Greenhouse (invisible reCAPTCHA v3)</title></head>
+<body>
+  <!-- Invisible reCAPTCHA v3: background risk-scoring only, no challenge, no
+       interaction -- present on nearly every modern Greenhouse/Ashby form.
+       data-size="invisible" plus a hidden/zero-visible badge, exactly like a
+       real deployment. The form below must fill and be classified as
+       fillable normally -- this must NEVER hard-block. -->
+  <div class="g-recaptcha" data-sitekey="fake-site-key" data-size="invisible"></div>
+  <div class="grecaptcha-badge" style="width: 256px; height: 60px; position: fixed;
+       bottom: 14px; right: -186px; box-shadow: none; visibility: hidden;"></div>
+  <form id="application_form" action="thanks.html" method="get">
+    <div class="field">
+      <label for="first_name">First Name *</label>
+      <input type="text" id="first_name" name="job_application[first_name]" required>
+    </div>
+    <div class="field">
+      <label for="last_name">Last Name *</label>
+      <input type="text" id="last_name" name="job_application[last_name]" required>
+    </div>
+    <div class="field">
+      <label for="email">Email *</label>
+      <input type="email" id="email" name="job_application[email]" required>
+    </div>
+    <div class="field">
+      <label for="resume">Resume/CV *</label>
+      <input type="file" id="resume" name="job_application[resume]" required>
+    </div>
+    <button type="submit" id="submit_app">Submit Application</button>
+  </form>
+</body>
+</html>

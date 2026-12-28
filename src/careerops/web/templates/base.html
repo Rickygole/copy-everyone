@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="htmx-config" content='{"includeIndicatorStyles": false, "allowEval": false, "allowScriptTags": false, "historyCacheSize": 0, "responseHandling": [{"code": "204", "swap": false}, {"code": "[2345]..", "swap": true}]}'>
+<title>{% block title %}{% endblock %} · lazy-apply</title>
+<link rel="stylesheet" href="/static/app.css">
+<script src="/static/htmx.min.js" defer></script>
+  {% if page in ("board", "needs") %}<meta http-equiv="refresh" content="60">{% endif %}
+</head>
+<body hx-boost="true">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <a class="brand" href="/">lazy-apply</a>
+  <nav aria-label="Main">
+    <ul>
+      <li><a href="/" {% if page == 'board' %}aria-current="page"{% endif %}>Board</a></li>
+      <li><a href="/approvals" {% if page == 'approvals' %}aria-current="page"{% endif %}>Approvals{% if nav.approvals %} <span class="count">{{ nav.approvals }}</span>{% endif %}</a></li>
+      <li><a href="/needs-you" {% if page == 'needs' %}aria-current="page"{% endif %}>Needs you{% if nav.needs %} <span class="count">{{ nav.needs }}</span>{% endif %}</a></li>
+      <li><a href="/apply-myself" {% if page == 'apply_myself' %}aria-current="page"{% endif %}>Apply myself{% if nav.mine %} <span class="count">{{ nav.mine }}</span>{% endif %}</a></li>
+      <li><a href="/outreach" {% if page == 'outreach' %}aria-current="page"{% endif %}>Outreach{% if nav.outreach %} <span class="count">{{ nav.outreach }}</span>{% endif %}</a></li>
+      <li><a href="/outcomes" {% if page == 'stats' %}aria-current="page"{% endif %}>Outcomes</a></li>
+      <li><a href="/controls" {% if page == 'controls' %}aria-current="page"{% endif %}>Controls</a></li>
+    </ul>
+  </nav>
+  {% if stop_on %}
+  <a class="stop-pill" href="/controls"><span aria-hidden="true">■</span> STOP is on</a>
+  {% elif circuit_open %}
+  <a class="stop-pill" href="/controls"><span aria-hidden="true">■</span> Submits paused</a>
+  {% elif chrome and chrome.needs_user %}
+  <a class="stop-pill" href="/needs-you#chrome-notice"><span aria-hidden="true">■</span> Chrome applier paused</a>
+  {% endif %}
+</header>
+<main id="main" tabindex="-1">
+  <section class="now-bar" aria-live="polite">
+    {% if now %}
+    <strong><span class="now-dot" aria-hidden="true"></span> Working now:</strong>
+    {{ now.text }}{% if now.company %} · {{ now.company }} · {{ now.title }}{% endif %}
+    <span class="muted">({{ now.minutes }} min)</span>
+    {% else %}
+    <strong>Idle.</strong> Next cycle {{ next_cycle or "?" }} · next Chrome run {{ next_chrome or "?" }}
+    {% endif %}
+    <span class="now-today">Submitted today: {{ today|length }}{% if today %} ({% for t in today[:4] %}{{ t.company }}{% if not loop.last %}, {% endif %}{% endfor %}{% if today|length > 4 %}…{% endif %}){% endif %}</span>
+  </section>
+  {% if flash %}<p class="flash" role="status">{{ flash }}</p>{% endif %}
+  {% block main %}{% endblock %}
+</main>
+</body>
+</html>

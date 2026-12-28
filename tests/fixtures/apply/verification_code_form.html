@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head><title>Apply - Verification Code</title></head>
+<body>
+  <form id="application_form" onsubmit="return sendCode(event)">
+    <div class="field">
+      <label for="first_name">First Name *</label>
+      <input type="text" id="first_name" name="first_name" required>
+    </div>
+    <div class="field">
+      <label for="last_name">Last Name *</label>
+      <input type="text" id="last_name" name="last_name" required>
+    </div>
+    <div class="field">
+      <label for="email">Email *</label>
+      <input type="email" id="email" name="email" required>
+    </div>
+    <div class="field">
+      <label for="resume">Resume/CV *</label>
+      <input type="file" id="resume" name="resume" required>
+    </div>
+    <button type="submit" id="submit_app">Submit Application</button>
+  </form>
+
+  <div id="code_step" style="display:none">
+    <p>We emailed a verification code to your address.</p>
+    <label for="code">Verification code</label>
+    <input type="text" id="code" name="verification_code" autocomplete="one-time-code">
+    <button type="button" id="verify_btn" onclick="verifyCode()">Verify</button>
+  </div>
+
+  <div id="confirmation" style="display:none">
+    <h1>Thank you for applying</h1>
+    <p>Your application has been received.</p>
+  </div>
+
+  <script>
+    function sendCode(e) {
+      e.preventDefault();
+      document.getElementById('application_form').style.display = 'none';
+      document.getElementById('code_step').style.display = 'block';
+      return false;
+    }
+    function verifyCode() {
+      var v = document.getElementById('code').value.trim();
+      if (v.length >= 4) {
+        document.getElementById('code_step').style.display = 'none';
+        document.getElementById('confirmation').style.display = 'block';
+      }
+    }
+  </script>
+</body>
+</html>

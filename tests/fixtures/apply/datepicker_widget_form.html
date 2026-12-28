@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head><title>Apply - Acme (date-picker widget, FIX 11)</title></head>
+<body>
+  <h1>Apply to Acme</h1>
+  <!--
+    Regression fixture for FIX 11 (_driver.py _is_datepicker_widget): a JS
+    calendar/date-picker widget (flatpickr and friends) is commonly rendered
+    as a plain `type=text` input, so a generic text-fill pass would normally
+    `.fill()` it -- but the widget's OWN committed state (which a real click-
+    through calendar interaction would set) never actually receives that
+    value. This must be detected and left BLANK (never a false "filled") so
+    the required-field gate correctly reports it missing.
+  -->
+  <form id="app_form">
+    <div class="field">
+      <label for="first_name">First Name *</label>
+      <input type="text" id="first_name" name="first_name" required>
+    </div>
+
+    <div class="field">
+      <label for="start_date">Desired Start Date *</label>
+      <input type="text" id="start_date" name="start_date"
+             class="flatpickr-input" placeholder="MM/DD/YYYY" required>
+    </div>
+
+    <div class="field">
+      <label for="resume">Resume/CV *</label>
+      <input type="file" id="resume" name="resume" required>
+    </div>
+
+    <button type="submit">Submit Application</button>
+  </form>
+</body>
+</html>

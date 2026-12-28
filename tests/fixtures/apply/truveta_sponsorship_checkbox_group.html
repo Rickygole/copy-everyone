@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head><title>Apply - Truveta Machine Learning Engineer - job-boards.greenhouse.io/truveta/jobs/5555763004</title></head>
+<body>
+  <!-- REAL Greenhouse required-screener checkbox-GROUP markup, copied VERBATIM
+       from a live page.content() capture of Truveta's Machine Learning
+       Engineer posting (job-boards.greenhouse.io/truveta/jobs/5555763004,
+       captured as /tmp/formcapture/truveta-sponsor-10539.html). This is the
+       exact fieldset behind the LIVE reported bug: a required SINGLE-CHOICE
+       Yes/No sponsorship question ("Do you now OR in the future require visa
+       sponsorship...?") rendered as a checkbox GROUP whose options are
+       elaborated Yes/No variants ("Yes, I am on an H1B Visa", "No, I do not
+       require sponsorship...", "Other") -- none of which name a country.
+       _choose_checkbox_group's work-authorization branch used to match this
+       question (it contains "sponsor") and then unconditionally return []
+       because no option is a US country name, leaving the required group
+       unanswered and blocking the pre-submit validation gate ("This field is
+       required."). Regression fixture for _driver._plan_checkbox_checks /
+       _choose_checkbox_group -- see tests/test_checkbox_groups.py. -->
+  <form id="application_form" action="thanks.html" method="get">
+    <div class="field">
+      <label for="first_name">First Name *</label>
+      <input type="text" id="first_name" name="job_application[first_name]" required>
+    </div>
+    <div class="field">
+      <label for="email">Email *</label>
+      <input type="email" id="email" name="job_application[email]" required>
+    </div>
+    <div class="field-wrapper"><fieldset class="checkbox" id="question_14874100004[]" aria-required="true"><legend class="label checkbox__description">Do you now OR in the future require visa sponsorship to continue working in the US? We are unable to sponsor work visas or permits (e.g. F-1 OPT, H1-B) at this time. <!-- --> <span class="required">*</span></legend><div class="checkbox__wrapper"><div class="checkbox__input"><input description="Do you now OR in the future require visa sponsorship to continue working in the US? We are unable to sponsor work visas or permits (e.g. F-1 OPT, H1-B) at this time. " required="" type="checkbox" id="question_14874100004[]_56262954004" name="question_14874100004[]" aria-describedby="question_14874100004[]-description question_14874100004[]-error" aria-invalid="false" aria-errormessage="question_14874100004[]-error" value="56262954004"><label for="question_14874100004[]_56262954004">Yes, I am on an F1 Visa/CPT/OPT</label></div><div class="checkbox__wrapper"><div class="checkbox__input"><input description="Do you now OR in the future require visa sponsorship to continue working in the US? We are unable to sponsor work visas or permits (e.g. F-1 OPT, H1-B) at this time. " required="" type="checkbox" id="question_14874100004[]_56262955004" name="question_14874100004[]" aria-describedby="question_14874100004[]-description question_14874100004[]-error" aria-invalid="false" aria-errormessage="question_14874100004[]-error" value="56262955004"><label for="question_14874100004[]_56262955004">Yes, I am on an H1B Visa</label></div><div class="checkbox__wrapper"><div class="checkbox__input"><input description="Do you now OR in the future require visa sponsorship to continue working in the US? We are unable to sponsor work visas or permits (e.g. F-1 OPT, H1-B) at this time. " required="" type="checkbox" id="question_14874100004[]_56262956004" name="question_14874100004[]" aria-describedby="question_14874100004[]-description question_14874100004[]-error" aria-invalid="false" aria-errormessage="question_14874100004[]-error" value="56262956004"><label for="question_14874100004[]_56262956004">No, I do not require sponsorship either now OR in the future</label></div><div class="checkbox__wrapper"><div class="checkbox__input"><input description="Do you now OR in the future require visa sponsorship to continue working in the US? We are unable to sponsor work visas or permits (e.g. F-1 OPT, H1-B) at this time. " required="" type="checkbox" id="question_14874100004[]_56262957004" name="question_14874100004[]" aria-describedby="question_14874100004[]-description question_14874100004[]-error" aria-invalid="false" aria-errormessage="question_14874100004[]-error" value="56262957004"><label for="question_14874100004[]_56262957004">Other</label></div></fieldset></div>
+    <button type="submit" id="submit_app">Submit Application</button>
+  </form>
+</body>
+</html>

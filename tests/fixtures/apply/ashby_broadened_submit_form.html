@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head><title>Apply - Ashby (broadened submit button)</title></head>
+<body>
+  <!--
+    Reproduces the real live incident: "submit button not found" (4x live,
+    incl. "after 5 attempts"). Models an Ashby form render whose submit
+    button does NOT carry the exact known
+    `ashby-application-form-submit-button` class (a hashed/themed build
+    variant) -- ashby_fill.find_submit_ashby must still locate it via the
+    broadened, FORM-SCOPED `button[class*='submit' i]` fallback, and must
+    NEVER match the unrelated "submit feedback" button that sits outside the
+    application form's own container.
+  -->
+  <div class="ashby-application-form-container">
+    <div class="ashby-application-form-field-entry" data-field-path="_systemfield_name">
+      <label class="ashby-application-form-question-title _required" for="_systemfield_name">Name</label>
+      <input type="text" id="_systemfield_name" name="_systemfield_name" required>
+    </div>
+    <div class="ashby-application-form-field-entry" data-field-path="_systemfield_resume">
+      <label class="ashby-application-form-question-title _required" for="_systemfield_resume">Resume</label>
+      <input type="file" id="_systemfield_resume" required>
+    </div>
+
+    <!-- No `ashby-application-form-submit-button` class, no literal "Submit
+         Application" accessible text -- only a class-name prefix match. -->
+    <button class="_button_qz8a1_44 _greedy_qz8a1_12 ThemedSubmitCta_9f2">
+      Apply now
+    </button>
+  </div>
+
+  <!-- An unrelated widget OUTSIDE the application form's own container,
+       whose class also happens to contain "submit" -- must NEVER be
+       matched (proves the broadened lookup is scoped, not page-wide). -->
+  <footer>
+    <button class="site-footer-submit-feedback-button">Submit feedback</button>
+  </footer>
+</body>
+</html>

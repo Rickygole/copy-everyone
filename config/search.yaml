@@ -1,0 +1,474 @@
+# search.yaml — role targeting, keyword filters, scoring threshold, and caps.
+# Consumed by match.py (filtering/scoring) and guardrails.py (caps).
+
+# Source toggles — SOURCING is multi-source and pluggable, NOT limited to
+# Greenhouse. `careerops source` iterates every enabled source; each source is
+# isolated so one failure never aborts the run.
+#
+#   greenhouse/lever/ashby : reliable ATS JSON APIs (the core; default ON)
+#   workable/smartrecruiters/recruitee : additional ATS JSON APIs, SOURCING /
+#                            DISCOVERY ONLY -- their apply forms are NOT yet
+#                            driver-hardened, so jobs from these sources are
+#                            scored + surfaced in the digest as recommendations
+#                            but never auto-applied (see orchestrate.AUTO_APPLY_ATS)
+#   aggregators            : ai-jobs.net RSS + HN "who is hiring" (real);
+#                            YC/Work-at-a-Startup + Wellfound are documented stubs
+#   linkedin               : guest job-search SOURCING ONLY (never auto-apply);
+#                            anti-automation + rate-limited, so default OFF
+#   indeed                 : documented stub (no robust public API); default OFF
+#   websearch              : web-search company DISCOVERY. Finds new ATS boards
+#                            across the web and merges them into companies.yaml,
+#                            which the ATS clients above then fetch reliably.
+#                            REQUIRES a search key: set SEARCH_API_KEY in .env
+#                            (optionally SEARCH_API_URL). Without it, discovery
+#                            logs "web search disabled" and no-ops. Default OFF.
+sources:
+  greenhouse: true
+  lever: true
+  ashby: true
+  # sourcing/discovery only -- apply not yet hardened (see comment above)
+  workable: true
+  smartrecruiters: true
+  recruitee: true
+  aggregators: true
+  linkedin: true
+  indeed: true
+  websearch: true
+
+# Target role families (informational + used as scoring signal). Everything
+# EXCEPT pure software-engineering roles.
+role_families:
+  - Research Scientist
+  - Research Engineer
+  - AI Safety
+  - Model Evaluation
+  - ML Engineer
+  - LLM Engineer
+  - Machine Learning Engineer
+  - Applied Scientist
+  - Data Scientist
+  - Data Science
+  - Computer Engineer
+  # the applicant 2026-12-18: "also apply to data scientist, ai engineer"
+  - AI Engineer
+  - Applied AI Engineer
+  - Generative AI Engineer
+  - Machine Learning Scientist
+
+# Titles containing any of these (case-insensitive, word-ish match) are KEPT,
+# subject to the exclude rules below still applying.
+include_title_keywords:
+  - research scientist
+  - research engineer
+  - applied scientist
+  - applied research
+  - machine learning
+  - " ml "
+  - "ml engineer"
+  - "ml research"
+  - llm
+  - deep learning
+  - ai safety
+  - ai alignment
+  - alignment
+  - model evaluation
+  - evaluation
+  - eval
+  - data scientist
+  - data science
+  - nlp
+  - reinforcement learning
+  - computer vision
+  - foundation model
+  - generative
+  - computer engineer
+  # v2 targeting: AI-engineer / agent / research-associate families.
+  - ai engineer
+  - applied ai
+  - llm engineer
+  - agent
+  - ai/ml engineer
+  - machine learning scientist
+  - research associate
+  - artificial intelligence engineer
+  - ai developer
+  - gen ai
+  - genai
+  - ai scientist
+  - data scientist ii
+
+# Titles containing any of these are DROPPED — this enforces "exclude pure SWE"
+# and filters obviously-irrelevant roles. Exclusions are checked AFTER includes:
+# a title must match an include AND not match an exclude to pass the hard filter.
+exclude_title_keywords:
+  - sales
+  - account executive
+  - recruiter
+  - marketing
+  - communications
+  - communication
+  - designer
+  - product manager
+  - program manager
+  - customer success
+  - it support
+  - accountant
+  - finance manager
+  - legal counsel
+  - salesforce
+  - intern            # graduating Dec 2026 wants full-time roles, not internships
+  - internship
+  - co-op
+  # Off-target academic roles: postdocs and PhD-only titles are not for a
+  # Dec-2026 masters grad.
+  - postdoc
+  - postdoctoral
+  - post-doctoral
+  - phd
+  # Seniority filter: the applicant is a NEW GRAD (graduating Dec 2026), so senior /
+  # staff / management roles are not a fit. Un-leveled IC roles and explicit
+  # early-career roles ("New Grad", "Associate", "Junior", "Entry", "II") stay.
+  # NOTE: the years of experience a posting ASKS for is deliberately NOT a
+  # filter ("even if it says 5 years, apply"); fit scoring handles it.
+  - senior
+  - sr
+  - staff
+  - principal
+  - lead
+  - director
+  - manager
+  - distinguished
+  - architect
+  - vp
+  - head of
+  - vice president
+  - chief
+
+# Generic-engineering titles dropped UNLESS the title also matches an
+# ai_override_title_keywords entry (so "Software Engineer, Machine Learning"
+# is kept but plain "Software Engineer" / "Backend Engineer" is dropped).
+soft_exclude_title_keywords:
+  - software engineer
+  - software development engineer
+  - swe
+  - frontend
+  - front end
+  - front-end
+  - backend
+  - back end
+  - back-end
+  - full stack
+  - full-stack
+  - fullstack
+  - web developer
+  - mobile engineer
+  - ios engineer
+  - android engineer
+  - devops
+  - site reliability
+  - " sre "
+  - support engineer
+  - solutions engineer
+  - solutions architect
+  - security engineer
+
+ai_override_title_keywords:
+  - machine learning
+  - ml engineer
+  - ai engineer
+  - applied ai
+  - llm
+  - agent
+  - ai/ml
+  - deep learning
+  - nlp
+  - research scientist
+  - research engineer
+  - applied scientist
+  - generative
+
+# Body-text keywords that BOOST the heuristic score (research/ML relevance).
+boost_keywords:
+  - reinforcement learning
+  - large language model
+  - llm
+  - fine-tuning
+  - dpo
+  - lora
+  - rlhf
+  - retrieval-augmented
+  - rag
+  - evaluation
+  - benchmark
+  - robustness
+  - distribution shift
+  - nlp
+  - pytorch
+  - transformer
+  - publication
+  - phd
+  - research
+  - model
+  - dataset
+  - clinical
+  - safety
+
+# Location handling. Remote preferred; willing to relocate anywhere in the US.
+location:
+  remote_preferred: true
+  willing_to_relocate: true
+  countries_allowed: [United States, USA, US, Remote, "Remote - US", "Remote (US)"]
+  # If true, non-US-locatable postings are dropped. Kept false because many
+  # ATS entries have messy/blank locations and "willing to relocate" is true.
+  drop_non_us: false
+
+# No sponsorship filter: the applicant is authorized to work in the US and needs no
+# sponsorship, so we do NOT drop roles on visa/sponsorship grounds.
+sponsorship:
+  require_no_sponsorship_filter: false
+
+# Scoring / selection.
+scoring:
+  # Minimum score (0-100) for a job to be eligible to apply.
+  min_score: 60
+  # Weight applied to LLM score vs heuristic score when both are available.
+  llm_weight: 0.6
+  heuristic_weight: 0.4
+
+# Companies to NEVER auto-apply to (handle these manually). Case-insensitive,
+# matched against the job's company name. Anthropic is excluded so the automated
+# run never applies there without the applicant doing it himself.
+# Companies the system must NEVER auto-apply to (owner applies to these himself).
+# Still sourced + ranked so the digest recommends the best-fit roles to apply to
+# manually. Matched by token/substring so suffixes (e.g. "Meta Platforms",
+# "Apple Inc.", "Microsoft Corporation") are also blocked.
+company_blocklist:
+  - Anthropic
+  - Meta
+  - Apple
+  - Microsoft
+
+# Application caps (hard limits enforced by guardrails.py).
+caps:
+  daily_cap: 1000        # the applicant 2026-12-18: "there is no cap" (STOP file + circuit breaker remain)
+  per_company_cap: 2     # at most TWO applications per company, ever (normalized name; owner rule)
+
+# Retry policy for a RECOVERABLE apply failure (fill-incompleteness, timeout,
+# transient/network/DOM errors): max TOTAL attempts (the first try + retries)
+# before the job is finalized with its last outcome. Never retried regardless
+# of this value: (a) a submit was already clicked (write-ahead marker set --
+# re-clicking risks a double submit), or (b) a CAPTCHA/login-account wall was
+# detected (see apply/classify.py) -- that goes straight to the "needs you"
+# queue instead. See orchestrate._apply_with_retries.
+retry_max: 3
+
+# Per-job wall-clock budget (seconds): a single apply_to() attempt (one
+# Playwright form-fill + submit, incl. any Ollama/LLM answer calls) that
+# exceeds this is abandoned and treated as a recoverable "failed: timeout"
+# rather than hanging the whole scheduled run. See config.job_timeout_seconds.
+# MUST exceed code_timeout (how long apply_to waits for an emailed
+# verification/security code) -- otherwise the attempt is abandoned the
+# instant the code arrives, before it can be typed in and resubmitted, and
+# retrying then makes the ATS email a brand-new code every time (a real
+# incident: a Greenhouse job looped 4 extra codes + 5 orphaned markers this
+# way). orchestrate._apply_with_retries enforces this even if this value is
+# lowered, via max(job_timeout_seconds, code_timeout + 180); this default is
+# bumped to 420 so it comfortably covers a live code_timeout on its own too.
+job_timeout_seconds: 420
+
+# Overall wall-clock ceiling (seconds) for one run's apply phase. Once the
+# apply loop has run this long, remaining eligible jobs are deferred (same as
+# a daily-cap-reached skip) so a run always finishes and releases the DB /
+# run lock instead of hanging for hours. See config.run_timeout_seconds.
+run_timeout_seconds: 3600
+
+# Pre-submit abstention gate (see careerops/apply/abstention.py). Computes a
+# transparent risk score over the filled-form state right before the driver
+# clicks the irreversible submit button, and persists it with the outcome for
+# later per-ATS conformal calibration.
+abstention:
+  mode: shadow                 # shadow | enforce   (Phase 1 default: shadow -- the SOFT score)
+  epsilon: 0.02                # Phase-2 per-ATS target false-submit rate
+  provisional_threshold: 0.5   # Phase-1 observability only; NEVER enforced in shadow
+  # DETERMINISTIC hard-correctness gate (separate from the soft score above):
+  # refuses to submit a form with a required field still empty, a validation
+  # error already visible pre-submit, or no résumé uploaded. Not a judgment
+  # call, so it enforces unconditionally regardless of `mode:` above. Set to
+  # false only to fully disable it (e.g. while debugging a false positive).
+  enforce_hard_gate: true
+
+# Email the owner immediately after each LIVE application finishes (company,
+# position, outcome, every question asked + answer entered, tailored résumé
+# attached) -- separate from (and in addition to) the once-daily digest.
+# Dry-run applications never send this email. If SMTP isn't configured
+# (.env), the send is silently skipped -- never crashes the apply. See
+# config.per_application_email / digest.send_application_email.
+per_application_email: true
+
+# v2: daily headless-Claude call budget (enforced in code by claude_cli).
+budget:
+  claude_calls_per_day: 100000   # 2026-12-18: the applicant — no cap; only the Claude plan's own limits apply
+  purpose_caps:
+    recruiter_discovery: 300     # the applicant 2026-12-18: drafts for every applied job by morning
+  # Local-model routing (Ollama). NOTHING is enabled. A purpose runs locally only if it is
+  # in the code allowlist claude_cli.LOCAL_ELIGIBLE (outcome_classify, tailor_screen,
+  # fit_pregate) AND listed here, and only after scripts/backtest_local.py passed for it.
+  # Every local failure (memory gate, lock, breaker, bad JSON, long prompt) falls back to
+  # Claude; local calls are logged model='local:<tag>' and never count toward the caps.
+  local_purposes: []             # e.g. [outcome_classify]
+  local_models: {}               # purpose -> Ollama tag; default qwen2.5:7b
+  purpose_models: {}             # purpose -> Claude --model override (only after a backtest)
+
+# v2 fit gates (0-100 Claude fit score).
+fit:
+  # Owner rule 2026-12-17: only jobs where he is a TOP candidate.
+  min_score: 85               # tailor + apply at or above this
+  min_score_if_years_over: 90 # postings asking more than 3 years need a higher fit
+  min_fully_met_share: 0.8    # >= 80% of requirements fully met, none unmet
+  chrome_min_fit: 80          # Claude-in-Chrome applies only at/above this
+  # Local pre-gate: a local model may only DROP obvious mismatches before the Claude fit
+  # call (reason "local pregate"); it never approves anything. OFF; set skip_below only
+  # from a passing fit_pregate backtest.
+  local_pregate: {enabled: false, skip_below: null}
+  # Owner rule 2026-12-18: top candidates only while he sleeps (23:50-09:00
+  # Eastern); the rest of the day apply more broadly with the best resume.
+  # Hard gates (clearance, citizenship, AI ban, PhD) and every resume check
+  # apply at all hours.
+  # the applicant 2026-12-19 01:00: "Remove the night rule" -> day rules apply at all hours.
+  night: {enabled: false, start: "23:50", end: "09:00"}
+  day:
+    min_score: 65
+    min_score_if_years_over: 70
+    top_candidate_rules: false
+    chrome_min_fit: 65
+
+# Company size (owner rule 2026-12-17): small companies first; at most 2 BIG
+# companies per day (started and submitted). "Big" = listed here (public or
+# ~1000+ employees, plus job-repost aggregators) OR at least
+# big_if_open_postings_at_least postings seen in the last 14 days.
+company_size:
+  max_big_per_day: 1000   # the applicant 2026-12-18: "start applying to big companies as well" (no daily big limit; small still go first)
+  big_if_open_postings_at_least: 40
+  big_companies:
+    - "84.51"
+    - Affirm
+    - Airbnb
+    - Airtable
+    - Amplitude
+    - Anduril
+    - Anthropic
+    - Asana
+    - Binance
+    - Block
+    - Bosch Group
+    - Braze
+    - Brex
+    - Calendly
+    - CapTech Consulting
+    - Chan Zuckerberg Initiative
+    - Chime
+    - Cloudflare
+    - Coinbase
+    - Coursera
+    - Databricks
+    - Datadog
+    - Discord
+    - DoorDash
+    - Doximity
+    - Dropbox
+    - Duolingo
+    - Elastic
+    - Figma
+    - Flatiron Health
+    - GitLab
+    - GoFundMe
+    - Google
+    - Google DeepMind
+    - Gusto
+    - Instacart
+    - Jobgether
+    - LLNL
+    - Lyft
+    - Match Group
+    - Mercury
+    - MongoDB
+    - Nextdoor
+    - OpenAI
+    - Peloton
+    - Pinterest
+    - PitchBook
+    - Plaid
+    - PlayStation
+    - Quora
+    - Ramp
+    - Recursion
+    - Reddit
+    - Robinhood
+    - Roblox
+    - Samsara
+    - Scale AI
+    - Squarespace
+    - Stripe
+    - Toast
+    - Torc Robotics
+    - Tubi
+    - Twitch
+    - Udemy
+    - Upwork
+    - Verkada
+    - Waymo
+    - Welo Global
+    - WPP Media
+    - ZipRecruiter
+
+# Free, keyless discovery (no API key): public job lists on GitHub that are
+# updated daily. `careerops add-from-lists` reads them and adds the company
+# job boards they link to; `careerops source` then fetches the postings.
+job_lists:
+  - https://raw.githubusercontent.com/SimplifyJobs/New-Grad-Positions/dev/README.md
+  - https://raw.githubusercontent.com/speedyapply/2026-AI-College-Jobs/main/NEW_GRAD_USA.md
+  - https://raw.githubusercontent.com/speedyapply/2027-AI-College-Jobs/main/NEW_GRAD_USA.md
+  - https://raw.githubusercontent.com/speedyapply/2026-AI-College-Jobs/main/README.md
+
+# Hand approval of the first N tailored resumes (the applicant, 2026-12-18: dropped -> 0).
+approval:
+  calibration_count: 0
+
+# Local prescreen (see prescreen.py): skip found jobs the free rank score says
+# Claude would not rate >= positive_fit, once calibrated on enough labeled rows.
+# shadow = log would-skips only; auto = actually skip (and only while calibrated).
+prescreen:
+  mode: shadow
+  positive_fit: 65
+  min_labeled: 150
+  min_positive: 30
+  min_recall: 0.98
+  margin: 5.0
+  explore_every: 8
+
+# Recruiter outreach: after an application is submitted, email ONE recruiter with the
+# tailored resume. Prepared overnight, sent 08:00-10:00 ET on weekdays. the applicant's decision
+# (2026-12-18): every submitted job, no daily cap, no fit threshold, inferred addresses OK.
+# The first calibration_count emails wait for approval on the website (/outreach).
+outreach:
+  mode: drafts            # TEMPORARY rule: never SMTP-send; every email becomes a Gmail DRAFT for the applicant to send
+  enabled: false          # PAUSED 2026-12-20 by the applicant: scraped addresses were generic company inboxes (careers@, recruiting@), not a recruiter
+  send_time: "08:00"
+  send_window_end: "10:00"
+  weekdays_only: true
+  tz: America/New_York
+  prepare_window: "23:50-09:00"
+  min_fit: 0                 # any submitted job
+  daily_cap: null            # null / 0 = unlimited (code path kept)
+  pattern_daily_cap: null    # null / 0 = unlimited
+  morning_batch_guard: 40    # Gmail reputation guard, NOT a cap: >40 queued rolls to the next morning
+  per_company_cap: 2         # at most 2 emails per company, ever
+  followup_days: 6
+  calibration_count: 5
+  pattern_inference: false   # the applicant: NO guessing - only addresses published verbatim on the web
+  max_age_days: 60           # backfill: skip jobs submitted longer ago than this
+  pattern_min_examples: 1    # the applicant: email every job; 1 published example is enough (2 = stricter)
+  founder_first_guess: false  # no guessed addresses of any kind
+  effectiveness_days: 21     # auto-switch-off check: after this many days ...
+  effectiveness_min_sends: 20  # ... and this many sends ...
+  effectiveness_min_rate: 0.05 # ... a reply rate below this turns outreach off (flagged on /outreach)

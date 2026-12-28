@@ -1,0 +1,24 @@
+{
+  "hits": [
+    {
+      "objectID": "48748001",
+      "author": "acme_cto",
+      "comment_text": "Vector Dynamics | Machine Learning Engineer | San Francisco, CA (Remote OK) | Full-time<p>We build LLM tooling. Apply here: <a href=\"https://job-boards.greenhouse.io/vectordynamics/jobs/12345\">https://job-boards.greenhouse.io/vectordynamics</a><p>Stack: PyTorch, Ray."
+    },
+    {
+      "objectID": "48748002",
+      "author": "beacon_hr",
+      "comment_text": "Beacon Labs | Research Scientist | Remote (US) | We do reinforcement learning research. <a href=\"https://jobs.lever.co/beaconlabs/abc-123\">jobs.lever.co/beaconlabs</a>"
+    },
+    {
+      "objectID": "48748003",
+      "author": "some_person",
+      "comment_text": "Just here to say the last thread was great, no job link here."
+    },
+    {
+      "objectID": "48748004",
+      "author": "nova_team",
+      "comment_text": "Nova AI | Applied Scientist | New York, NY | On-site. Ashby: <a href=\"https://jobs.ashbyhq.com/nova-ai/000-111\">https://jobs.ashbyhq.com/nova-ai</a>"
+    }
+  ]
+}

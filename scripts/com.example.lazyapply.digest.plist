@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  launchd template: 8:00 AM daily digest email of the day's applications.
+
+  Install:
+    1. Edit the __REPO__ paths below to your absolute repo path.
+    2. Ensure SMTP_APP_PASSWORD is set in .env (Google Workspace app password).
+    3. cp scripts/com.example.lazyapply.digest.plist ~/Library/LaunchAgents/
+    4. launchctl load -w ~/Library/LaunchAgents/com.example.lazyapply.digest.plist
+
+  Runs every day at 08:00 local time. Uses '--send'; if the app password is not
+  set it safely prints a preview to the log instead of sending.
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.example.lazyapply.digest</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <string>-lc</string>
+        <string>export PATH="$HOME/.local/bin:$PATH"; cd __REPO__ &amp;&amp; uv run careerops digest --send</string>
+    </array>
+
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Hour</key><integer>8</integer>
+        <key>Minute</key><integer>0</integer>
+    </dict>
+
+    <key>RunAtLoad</key>
+    <false/>
+
+    <key>StandardOutPath</key>
+    <string>__REPO__/data/logs/digest.out.log</string>
+    <key>StandardErrorPath</key>
+    <string>__REPO__/data/logs/digest.err.log</string>
+
+    <key>WorkingDirectory</key>
+    <string>__REPO__</string>
+</dict>
+</plist>

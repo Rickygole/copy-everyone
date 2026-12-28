@@ -1,0 +1,48 @@
+# NOTE: gitignore treats a '#' only at the START of a line as a comment.
+# Inline "pattern  # comment" makes the whole line a literal pattern and silently
+# fails to ignore the file. All patterns below are therefore comment-free.
+
+# ---- Secrets & PII (NEVER commit) ----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# personal info, EEO, salary, phone, address
+config/profile.yaml
+config/profile.local.yaml
+
+# ---- Personal data / generated artifacts ----
+# SQLite DB, logs, generated resumes, master resume + its parse
+data/
+data/master_resume.pdf
+data/master_resume.json
+data/resumes/
+data/logs/
+
+# tailored resume PDFs (source resume lives in data/)
+*.pdf
+
+# kill-switch / local state
+STOP
+
+# ---- Python ----
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+*.egg-info/
+
+# ---- Playwright / node-ish ----
+.cache/
+playwright-report/
+
+# ---- OS / editor ----
+.DS_Store
+.vscode/
+.idea/

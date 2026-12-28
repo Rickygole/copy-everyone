@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block title %}Outcomes{% endblock %}
+{% macro group_table(id, title, rows, keyname) %}
+<section aria-labelledby="{{ id }}">
+  <h2 id="{{ id }}">{{ title }}</h2>
+  {% if rows %}
+  <div class="table-wrap{% if rows|length > 15 %} tall{% endif %}" {% if rows|length > 15 %}tabindex="0" role="region" aria-label="{{ title }}, scrollable"{% endif %}>
+  <table>
+    <thead><tr><th scope="col">{{ keyname }}</th><th scope="col" class="r">Submitted</th><th scope="col" class="r">Replies</th><th scope="col" class="r">Callbacks</th><th scope="col" class="r">Callback rate</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+    <tr><th scope="row">{{ r.key }}</th><td class="r num">{{ r.submitted }}</td><td class="r num">{{ r.replied }}</td><td class="r num">{{ r.callbacks }}</td><td class="r num">{{ r.rate }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}<p class="dim">No submitted applications yet.</p>{% endif %}
+</section>
+{% endmacro %}
+{% block main %}
+<div class="narrow">
+<h1>Outcomes</h1>
+<p class="measure dim">Callbacks are interview or assessment replies. Replies come from <code>careerops outcomes</code> reading Gmail; a job with no matched reply counts as no reply. Counts are per job, so a job applied to twice counts once.</p>
+
+<section aria-labelledby="tot-h">
+  <h2 id="tot-h" class="vh">Totals</h2>
+  <dl class="stats">
+    <div><dt>Submitted</dt><dd class="num">{{ s.submitted }}</dd></div>
+    <div><dt>Replies</dt><dd class="num">{{ s.replied }} <span class="dim">{{ s.reply_rate }}</span></dd></div>
+    <div><dt>Callbacks</dt><dd class="num">{{ s.callbacks }} <span class="dim">{{ s.callback_rate }}</span></dd></div>
+    <div><dt>{{ m.badge('interview') }}</dt><dd class="num">{{ s.totals.interview }}</dd></div>
+    <div><dt>{{ m.badge('assessment') }}</dt><dd class="num">{{ s.totals.assessment }}</dd></div>
+    <div><dt>{{ m.badge('rejected') }}</dt><dd class="num">{{ s.totals.rejected }}</dd></div>
+    <div><dt>{{ m.badge('other') }}</dt><dd class="num">{{ s.totals.other }}</dd></div>
+    <div><dt>{{ m.badge('no_reply') }}</dt><dd class="num">{{ s.totals.no_reply }}</dd></div>
+  </dl>
+</section>
+
+<section aria-labelledby="usage-h">
+  <h2 id="usage-h">Claude usage today</h2>
+  <p><span class="num big">{{ s.calls }}</span> of {{ s.budget if s.budget is not none else '?' }} calls
+    {% if s.budget %}<meter min="0" max="{{ s.budget }}" low="{{ (s.budget * 0.7)|int }}" high="{{ (s.budget * 0.9)|int }}" optimum="0" value="{{ s.calls }}" aria-label="Claude calls used today">{{ s.calls }} of {{ s.budget }}</meter>{% endif %}
+    {% if s.budget is not none and s.calls >= s.budget %}<span class="badge tone-danger">Budget reached</span>{% endif %}
+  </p>
+  {% if s.by_purpose %}
+  <table class="compact">
+    <thead><tr><th scope="col">Purpose</th><th scope="col" class="r">Calls</th><th scope="col" class="r">Failed</th></tr></thead>
+    <tbody>{% for r in s.by_purpose %}<tr><th scope="row">{{ r.purpose }}</th><td class="r num">{{ r.n }}</td><td class="r num">{{ r.failed or 0 }}</td></tr>{% endfor %}</tbody>
+  </table>
+  {% endif %}
+</section>
+
+{{ group_table('fam-h', 'By role family', s.tables.family, 'Role family') }}
+{{ group_table('src-h', 'By source', s.tables.source, 'Source') }}
+{{ group_table('co-h', 'By company', s.tables.company, 'Company') }}
+</div>
+{% endblock %}

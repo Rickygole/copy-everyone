@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html>
+<head><title>Apply - Acme (Greenhouse demographics)</title></head>
+<body>
+  <h1>Apply to Acme — Demographic Questions</h1>
+  <!--
+    Reproduces the REQUIRED Greenhouse EEO/demographic react-selects that were
+    being left empty (Reddit/Robinhood), blocking submission:
+      * Gender identity (required)   -> truthful profile value (Male).
+      * Sexual orientation (required)-> NO truthful profile answer -> the only
+        honest choice is the DECLINE option. Never fabricate an identity.
+      * "Please select up to 2 ethnicities" (required, MULTI) -> Asian chip.
+      * "Are you a person of transgender experience?" (required) -> DECLINE.
+      * Veteran status (required)    -> "I am not a protected veteran".
+      * Disability status (required) -> "No, I do not have a disability".
+      * "What is your military status?" (required) -> maps veteran -> "have not
+        served" (a NEGATIVE option that shares no token with the profile phrase,
+        proving the polarity-safe snap never defaults to the affirmative option).
+    All are react-selects (div.select__container + input.select__input[combobox]).
+  -->
+  <form id="app_form">
+    <div class="field">
+      <label for="first_name">First Name *</label>
+      <input type="text" id="first_name" name="first_name" required>
+    </div>
+    <div class="field">
+      <label for="email">Email *</label>
+      <input type="email" id="email" name="email" required>
+    </div>
+
+    <!-- Gender identity (required) -> truthful Male -->
+    <div class="select__container" data-field="gender">
+      <label class="select__label" id="gender-label">What gender identity do you most closely identify with? *</label>
+      <div class="select__control select__value-container">
+        <div class="select__placeholder">Select...</div>
+        <input class="select__input" role="combobox" id="gender"
+               aria-label="gender-label" aria-required="true"
+               autocomplete="off" type="text">
+      </div>
+      <div class="select__menu" style="display:none"></div>
+    </div>
+
+    <!-- Sexual orientation (required) -> DECLINE (no truthful answer) -->
+    <div class="select__container" data-field="orientation">
+      <label class="select__label" id="orientation-label">What sexual orientation do you most closely identify with? *</label>
+      <div class="select__control select__value-container">
+        <div class="select__placeholder">Select...</div>
+        <input class="select__input" role="combobox" id="orientation"
+               aria-label="orientation-label" aria-required="true"
+               autocomplete="off" type="text">
+      </div>
+      <div class="select__menu" style="display:none"></div>
+    </div>
+
+    <!-- Ethnicities (required, MULTI) -> Asian -->
+    <div class="select__container" data-field="ethnicity" data-multi="true">
+      <label class="select__label" id="ethnicity-label">Please select up to 2 ethnicities that you identify with *</label>
+      <div class="select__control select__value-container select__value-container--is-multi">
+        <div class="select__placeholder">Select...</div>
+        <input class="select__input" role="combobox" id="ethnicity"
+               aria-label="ethnicity-label" aria-required="true"
+               aria-multiselectable="true" autocomplete="off" type="text">
+      </div>
+      <div class="select__menu" style="display:none"></div>
+    </div>
+
+    <!-- Transgender experience (required) -> DECLINE (no truthful answer) -->
+    <div class="select__container" data-field="transgender">
+      <label class="select__label" id="transgender-label">Are you a person of transgender experience? *</label>
+      <div class="select__control select__value-container">
+        <div class="select__placeholder">Select...</div>
+        <input class="select__input" role="combobox" id="transgender"
+               aria-label="transgender-label" aria-required="true"
+               autocomplete="off" type="text">
+      </div>
+      <div class="select__menu" style="display:none"></div>
+    </div>
+
+    <!-- Veteran status (required) -> "I am not a protected veteran" -->
+    <div class="select__container" data-field="veteran">
+      <label class="select__label" id="veteran-label">Are you a veteran or have you served in the military? *</label>
+      <div class="select__control select__value-container">
+        <div class="select__placeholder">Select...</div>
+        <input class="select__input" role="combobox" id="veteran"
+               aria-label="veteran-label" aria-required="true"
+               autocomplete="off" type="text">
+      </div>
+      <div class="select__menu" style="display:none"></div>
+    </div>
+
+    <!-- Disability status (required) -> "No, I do not have a disability" -->
+    <div class="select__container" data-field="disability">
+      <label class="select__label" id="disability-label">Do you live with a disability (ADA)? *</label>
+      <div class="select__control select__value-container">
+        <div class="select__placeholder">Select...</div>
+        <input class="select__input" role="combobox" id="disability"
+               aria-label="disability-label" aria-required="true"
+               autocomplete="off" type="text">
+      </div>
+      <div class="select__menu" style="display:none"></div>
+    </div>
+
+    <!-- Military status (required) -> maps veteran -> "have not served" -->
+    <div class="select__container" data-field="military">
+      <label class="select__label" id="military-label">What is your military status? *</label>
+      <div class="select__control select__value-container">
+        <div class="select__placeholder">Select...</div>
+        <input class="select__input" role="combobox" id="military"
+               aria-label="military-label" aria-required="true"
+               autocomplete="off" type="text">
+      </div>
+      <div class="select__menu" style="display:none"></div>
+    </div>
+
+    <div class="field">
+      <label for="resume">Resume/CV *</label>
+      <input type="file" id="resume" name="resume" required>
+    </div>
+
+    <div id="errbox"></div>
+    <button type="submit">Submit Application</button>
+  </form>
+
+  <script>
+    var DATA = {
+      gender: ["Male", "Female", "Non-binary", "Decline to self-identify"],
+      orientation: ["Heterosexual", "Gay or Lesbian", "Bisexual", "Decline to self-identify"],
+      ethnicity: ["Asian", "Black or African American", "White",
+                  "Hispanic or Latino", "Decline to self-identify"],
+      transgender: ["Yes", "No", "I prefer not to answer"],
+      veteran: ["I am a protected veteran", "I am not a protected veteran",
+                "I don't wish to answer"],
+      disability: ["Yes, I have a disability, or have had one in the past",
+                   "No, I do not have a disability",
+                   "I don't want to answer"],
+      military: ["I am a veteran", "I have not served in the military",
+                 "Decline to answer"]
+    };
+
+    function isMulti(container) {
+      return container.getAttribute('data-multi') === 'true';
+    }
+
+    function render(container) {
+      var input = container.querySelector('.select__input');
+      var menu = container.querySelector('.select__menu');
+      var q = (input.value || '').trim().toLowerCase();
+      var chosen = {};
+      container.querySelectorAll('.select__multi-value').forEach(function (c) {
+        chosen[c.getAttribute('data-value')] = true;
+      });
+      var opts = (DATA[input.id] || []).filter(function (o) {
+        return (!q || o.toLowerCase().indexOf(q) !== -1) && !chosen[o];
+      });
+      menu.innerHTML = '';
+      opts.forEach(function (o, i) {
+        var div = document.createElement('div');
+        div.className = 'select__option' + (i === 0 ? ' select__option--is-focused' : '');
+        div.textContent = o;
+        div.addEventListener('mousedown', function (e) { e.preventDefault(); select(container, o); });
+        menu.appendChild(div);
+      });
+    }
+
+    function select(container, value) {
+      var control = container.querySelector('.select__control');
+      var input = container.querySelector('.select__input');
+      var ph = control.querySelector('.select__placeholder');
+      if (isMulti(container)) {
+        var chip = document.createElement('div');
+        chip.className = 'select__multi-value';
+        chip.setAttribute('data-value', value);
+        chip.textContent = value;
+        control.insertBefore(chip, input);
+        if (ph) ph.style.display = 'none';
+        input.value = '';
+        render(container);                 // menu stays open (multi)
+      } else {
+        var sv = control.querySelector('.select__single-value');
+        if (!sv) {
+          sv = document.createElement('div');
+          sv.className = 'select__single-value';
+          control.insertBefore(sv, input);
+        }
+        sv.textContent = value;
+        if (ph) ph.style.display = 'none';
+        input.value = '';
+        container.querySelector('.select__menu').style.display = 'none';
+      }
+    }
+
+    document.querySelectorAll('.select__container').forEach(function (container) {
+      var control = container.querySelector('.select__control');
+      var input = container.querySelector('.select__input');
+      function open() { container.querySelector('.select__menu').style.display = 'block'; render(container); }
+      control.addEventListener('click', function () { open(); input.focus(); });
+      input.addEventListener('focus', open);
+      input.addEventListener('input', function () { open(); });
+      input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          var first = container.querySelector('.select__menu .select__option');
+          if (first) select(container, first.textContent);
+        } else if (e.key === 'Escape') {
+          container.querySelector('.select__menu').style.display = 'none';
+        }
+      });
+    });
+
+    (function () {
+      var form = document.getElementById('app_form');
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var missing = [];
+        function req(ok, name) { if (!ok) missing.push(name); }
+        req(document.getElementById('first_name').value.trim(), 'First Name');
+        req(document.getElementById('email').value.trim(), 'Email');
+        req(document.getElementById('resume').files.length > 0, 'Resume/CV');
+        document.querySelectorAll('.select__container').forEach(function (c) {
+          var input = c.querySelector('.select__input');
+          if (input.getAttribute('aria-required') !== 'true') return;
+          var sv = c.querySelector('.select__single-value');
+          var mv = c.querySelector('.select__multi-value');
+          var lbl = c.querySelector('.select__label');
+          req((sv && sv.textContent.trim()) || (mv && mv.textContent.trim()),
+              lbl ? lbl.textContent : 'field');
+        });
+        var box = document.getElementById('errbox');
+        if (missing.length) {
+          box.setAttribute('role', 'alert');
+          box.setAttribute('aria-invalid', 'true');
+          box.textContent = missing.map(function (m) { return m + ' is required'; }).join('. ');
+          return;
+        }
+        window.location.href = 'thanks.html';
+      });
+    })();
+  </script>
+</body>
+</html>

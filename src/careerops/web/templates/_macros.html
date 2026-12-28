@@ -1,0 +1,47 @@
+{% macro badge(stage) -%}
+<span class="badge tone-{{ tone(stage) }}">{{ label(stage) }}</span>
+{%- endmacro %}
+
+{% macro csrf_input() -%}
+<input type="hidden" name="{{ CSRF_FIELD }}" value="{{ csrf }}">
+{%- endmacro %}
+
+{% macro score(v, suffix='') -%}
+{% if v is not none %}<span class="num">{{ '%.0f'|format(v) }}{{ suffix }}</span>{% else %}<span class="dim">–</span>{% endif %}
+{%- endmacro %}
+
+{# Generic, escaped rendering of JSON whose schema another module owns. #}
+{% macro kv(obj, depth=0) -%}
+{% if obj is mapping %}
+<dl class="kv">
+  {% for k, v in obj.items() %}
+  <div><dt>{{ k|replace('_', ' ') }}</dt><dd>{{ kv(v, depth + 1) if depth < 3 else v|pretty }}</dd></div>
+  {% endfor %}
+</dl>
+{% elif obj is iterable and obj is not string %}
+  {% if obj|select('mapping')|list %}
+  <ol class="kvlist">{% for v in obj %}<li>{{ kv(v, depth + 1) if depth < 3 else v|pretty }}</li>{% endfor %}</ol>
+  {% elif obj|length == 0 %}<span class="dim">none</span>
+  {% else %}{{ obj|join(', ') }}{% endif %}
+{% elif obj is sameas true %}yes{% elif obj is sameas false %}no
+{% elif obj is none %}<span class="dim">–</span>
+{% else %}{{ obj }}{% endif %}
+{%- endmacro %}
+
+{% macro job_card(r, show_stage=false, lane=none) -%}
+<li class="card tone-{{ tone(lane or r.stage) }}">
+  <a href="/jobs/{{ r.job_id if r.job_id is defined else r.id }}">
+    <span class="co">{{ r.company or '(unknown company)' }}</span>
+    <span class="ti">{{ r.title or '' }}</span>
+  </a>
+  <span class="meta">
+    {% if r.fit_score is defined and r.fit_score is not none %}<span title="Fit score">fit {{ '%.0f'|format(r.fit_score) }}</span>{% endif %}
+    {% if r.source %}<span>{{ r.source }}</span>{% endif %}
+    {% if r.first_seen %}<span title="First seen">{{ ago(r.first_seen) }}</span>{% endif %}
+    {% if show_stage %}{{ badge(r.stage) }}{% endif %}
+  </span>
+  {% if r.reason and r.stage in ('low_fit', 'flagged', 'tailor_failed', 'needs_review', 'failed') %}
+  <span class="reason">{{ r.reason }}</span>
+  {% endif %}
+</li>
+{%- endmacro %}

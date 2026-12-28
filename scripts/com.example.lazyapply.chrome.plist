@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- lazy-apply unattended Chrome applier: 20 minutes after each v2 cycle
+     (07:20, 12:20, 17:20) plus 09:30 and 14:30. caffeinate keeps the Mac awake
+     while a cycle runs. Needs exactly one Chrome browser connected to the Claude
+     extension (the 'lazy-apply' profile); otherwise it stops and shows a notice
+     on the local website. Install with scripts/install_v2_launchd.sh. -->
+<plist version="1.0">
+<dict>
+    <key>Label</key><string>com.example.lazyapply.chrome</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/bin/caffeinate</string><string>-i</string>
+        <string>/bin/bash</string><string>__REPO__/scripts/chrome_cycle.sh</string>
+    </array>
+    <key>StartCalendarInterval</key>
+    <array>
+        <dict><key>Hour</key><integer>0</integer><key>Minute</key><integer>10</integer></dict>
+        <dict><key>Hour</key><integer>2</integer><key>Minute</key><integer>50</integer></dict>
+        <dict><key>Hour</key><integer>5</integer><key>Minute</key><integer>50</integer></dict>
+        <dict><key>Hour</key><integer>8</integer><key>Minute</key><integer>20</integer></dict>
+        <dict><key>Hour</key><integer>9</integer><key>Minute</key><integer>50</integer></dict>
+        <dict><key>Hour</key><integer>12</integer><key>Minute</key><integer>20</integer></dict>
+        <dict><key>Hour</key><integer>14</integer><key>Minute</key><integer>50</integer></dict>
+        <dict><key>Hour</key><integer>17</integer><key>Minute</key><integer>20</integer></dict>
+        <dict><key>Hour</key><integer>19</integer><key>Minute</key><integer>50</integer></dict>
+        <dict><key>Hour</key><integer>22</integer><key>Minute</key><integer>20</integer></dict>
+    </array>
+    <key>RunAtLoad</key><false/>
+    <key>StandardOutPath</key><string>__REPO__/data/logs/chrome.launchd.out.log</string>
+    <key>StandardErrorPath</key><string>__REPO__/data/logs/chrome.launchd.err.log</string>
+    <key>WorkingDirectory</key><string>__REPO__</string>
+</dict>
+</plist>

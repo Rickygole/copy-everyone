@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html>
+<head><title>Apply - Acme (async react-select)</title></head>
+<body>
+  <h1>Apply to Acme (async / type-ahead)</h1>
+  <!--
+    Replicates the ASYNC react-select case that the static-only fix missed:
+      * "Location (City)" is a TYPE-AHEAD autocomplete: it renders NO
+        .select__option until an `input` event, and the options then arrive via a
+        setTimeout (~350ms) with SERVER-STYLE formatting
+        ("Anytown, Maryland, United States"). Empty-on-open must be treated as
+        "type-ahead", the profile CITY typed, and the first city match picked.
+      * A required job-specific Yes/No ("willing to work four days per week in our
+        San Francisco office?") must be answered affirmatively (willing to
+        relocate).
+      * Voluntary EEO react-selects (Gender / Veteran / Disability / Hispanic)
+        must be filled truthfully from the profile, never blocking.
+    A static Yes/No react-select is included to prove the static path still works.
+  -->
+  <form id="app_form">
+    <div class="field">
+      <label for="first_name">First Name *</label>
+      <input type="text" id="first_name" name="first_name" required>
+    </div>
+    <div class="field">
+      <label for="email">Email *</label>
+      <input type="email" id="email" name="email" required>
+    </div>
+
+    <!-- ASYNC type-ahead: Location / City (required) -->
+    <div class="select__container" data-field="location" data-async="true">
+      <label class="select__label" id="location-label">Location (City)*</label>
+      <div class="select__control">
+        <div class="select__placeholder">Start typing...</div>
+        <input class="select__input" role="combobox" id="candidate-location"
+               aria-label="location-label" aria-required="true"
+               autocomplete="off" type="text">
+      </div>
+      <div class="select__menu" style="display:none"></div>
+    </div>
+
+    <!-- STATIC Yes/No react-select (required) -> proves static path still works -->
+    <div class="select__container" data-field="work_auth">
+      <label class="select__label" id="work_auth-label">Are you legally authorized to work in the United States?</label>
+      <div class="select__control">
+        <div class="select__placeholder">Select...</div>
+        <input class="select__input" role="combobox" id="work_auth"
+               aria-label="work_auth-label" aria-required="true"
+               autocomplete="off" type="text">
+      </div>
+      <div class="select__menu" style="display:none"></div>
+    </div>
+
+    <!-- Required job-specific Yes/No: willingness / location-flexibility -> Yes -->
+    <div class="select__container" data-field="willing">
+      <label class="select__label" id="willing-label">Are you willing to work four days per week in our San Francisco office?</label>
+      <div class="select__control">
+        <div class="select__placeholder">Select...</div>
+        <input class="select__input" role="combobox" id="willing"
+               aria-label="willing-label" aria-required="true"
+               autocomplete="off" type="text">
+      </div>
+      <div class="select__menu" style="display:none"></div>
+    </div>
+
+    <!-- Voluntary EEO react-selects (NOT required) -->
+    <div class="select__container" data-field="gender">
+      <label class="select__label" id="gender-label">Gender</label>
+      <div class="select__control">
+        <div class="select__placeholder">Select...</div>
+        <input class="select__input" role="combobox" id="gender"
+               aria-label="gender-label" autocomplete="off" type="text">
+      </div>
+      <div class="select__menu" style="display:none"></div>
+    </div>
+    <div class="select__container" data-field="veteran">
+      <label class="select__label" id="veteran-label">Veteran Status</label>
+      <div class="select__control">
+        <div class="select__placeholder">Select...</div>
+        <input class="select__input" role="combobox" id="veteran"
+               aria-label="veteran-label" autocomplete="off" type="text">
+      </div>
+      <div class="select__menu" style="display:none"></div>
+    </div>
+    <div class="select__container" data-field="disability">
+      <label class="select__label" id="disability-label">Disability Status</label>
+      <div class="select__control">
+        <div class="select__placeholder">Select...</div>
+        <input class="select__input" role="combobox" id="disability"
+               aria-label="disability-label" autocomplete="off" type="text">
+      </div>
+      <div class="select__menu" style="display:none"></div>
+    </div>
+    <div class="select__container" data-field="hispanic">
+      <label class="select__label" id="hispanic-label">Are you Hispanic or Latino?</label>
+      <div class="select__control">
+        <div class="select__placeholder">Select...</div>
+        <input class="select__input" role="combobox" id="hispanic"
+               aria-label="hispanic-label" autocomplete="off" type="text">
+      </div>
+      <div class="select__menu" style="display:none"></div>
+    </div>
+
+    <div class="field">
+      <label for="resume">Resume/CV *</label>
+      <input type="file" id="resume" name="resume" required>
+    </div>
+
+    <div id="errbox"></div>
+    <button type="submit">Submit Application</button>
+  </form>
+
+  <script>
+    // Option data keyed by the combobox input id. `location` is only ever
+    // returned after typing, formatted server-side (City, State, Country).
+    var DATA = {
+      "candidate-location": [
+        "Anytown, Maryland, United States",
+        "Anytown Gardens, Maryland, United States",
+        "Perryville, Maryland, United States",
+        "Perry, Georgia, United States"
+      ],
+      work_auth: ["Yes", "No"],
+      willing: ["Yes", "No"],
+      gender: ["Male", "Female", "Non-binary", "Decline to self identify"],
+      veteran: [
+        "I am not a protected veteran",
+        "I identify as one or more of the classifications of a protected veteran",
+        "I don't wish to answer"
+      ],
+      disability: [
+        "Yes, I have a disability, or have had one in the past",
+        "No, I don't have a disability and have not had one in the past",
+        "I don't want to answer"
+      ],
+      hispanic: ["Yes", "No", "Decline to self identify"]
+    };
+
+    function makeOption(menu, container, text, idx) {
+      var div = document.createElement('div');
+      div.className = 'select__option' + (idx === 0 ? ' select__option--is-focused' : '');
+      div.textContent = text;
+      // mousedown+preventDefault so the input doesn't blur before the select.
+      div.addEventListener('mousedown', function (e) { e.preventDefault(); select(container, text); });
+      menu.appendChild(div);
+    }
+
+    function renderStatic(container) {
+      var input = container.querySelector('.select__input');
+      var menu = container.querySelector('.select__menu');
+      var q = (input.value || '').trim().toLowerCase();
+      var opts = (DATA[input.id] || []).filter(function (o) {
+        return !q || o.toLowerCase().indexOf(q) !== -1;
+      });
+      menu.innerHTML = '';
+      opts.forEach(function (o, i) { makeOption(menu, container, o, i); });
+    }
+
+    function renderAsync(container) {
+      var input = container.querySelector('.select__input');
+      var menu = container.querySelector('.select__menu');
+      menu.innerHTML = '';                 // nothing renders synchronously
+      var q = (input.value || '').trim().toLowerCase();
+      if (!q) return;                      // no query -> no options at all
+      var token = (container._token = (container._token || 0) + 1);
+      setTimeout(function () {             // options arrive ~350ms later
+        if (container._token !== token) return;   // superseded by a newer keystroke
+        var opts = (DATA[input.id] || []).filter(function (o) {
+          return o.toLowerCase().indexOf(q) !== -1;
+        });
+        menu.innerHTML = '';
+        opts.forEach(function (o, i) { makeOption(menu, container, o, i); });
+      }, 350);
+    }
+
+    function select(container, value) {
+      var control = container.querySelector('.select__control');
+      var input = container.querySelector('.select__input');
+      var sv = control.querySelector('.select__single-value');
+      if (!sv) {
+        sv = document.createElement('div');
+        sv.className = 'select__single-value';
+        control.insertBefore(sv, input);
+      }
+      sv.textContent = value;
+      var ph = control.querySelector('.select__placeholder');
+      if (ph) ph.style.display = 'none';
+      input.value = '';
+      container.querySelector('.select__menu').style.display = 'none';
+    }
+
+    document.querySelectorAll('.select__container').forEach(function (container) {
+      var control = container.querySelector('.select__control');
+      var input = container.querySelector('.select__input');
+      var isAsync = container.getAttribute('data-async') === 'true';
+      function open() {
+        container.querySelector('.select__menu').style.display = 'block';
+        if (!isAsync) renderStatic(container);   // async waits for input
+      }
+      control.addEventListener('click', function () { open(); input.focus(); });
+      input.addEventListener('focus', open);
+      input.addEventListener('input', function () {
+        open();
+        if (isAsync) renderAsync(container); else renderStatic(container);
+      });
+      input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          var first = container.querySelector('.select__menu .select__option');
+          if (first) select(container, first.textContent);
+        } else if (e.key === 'Escape') {
+          container.querySelector('.select__menu').style.display = 'none';
+        }
+      });
+    });
+
+    // Submit gating: navigate to thanks ONLY when required text + file + every
+    // REQUIRED react-select (aria-required) has a committed single-value.
+    (function () {
+      var form = document.getElementById('app_form');
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var missing = [];
+        function req(ok, name) { if (!ok) missing.push(name); }
+        req(document.getElementById('first_name').value.trim(), 'First Name');
+        req(document.getElementById('email').value.trim(), 'Email');
+        req(document.getElementById('resume').files.length > 0, 'Resume/CV');
+        document.querySelectorAll('.select__container').forEach(function (c) {
+          var input = c.querySelector('.select__input');
+          if (input.getAttribute('aria-required') !== 'true') return;
+          var sv = c.querySelector('.select__single-value');
+          var lbl = c.querySelector('.select__label');
+          req(sv && sv.textContent.trim(), lbl ? lbl.textContent : 'field');
+        });
+        var box = document.getElementById('errbox');
+        if (missing.length) {
+          box.setAttribute('role', 'alert');
+          box.setAttribute('aria-invalid', 'true');
+          box.textContent = missing.map(function (m) { return m + ' is required'; }).join('. ');
+          return;
+        }
+        window.location.href = 'thanks.html';
+      });
+    })();
+  </script>
+</body>
+</html>

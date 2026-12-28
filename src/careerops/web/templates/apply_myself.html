@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block title %}Apply myself{% endblock %}
+{% block main %}
+<div class="narrow">
+<h1>Apply myself</h1>
+<p class="dim">Jobs that passed the fit bar but can't be applied to automatically (company website, Workday, account or login needed). Open the posting and apply by hand.</p>
+{% if not rows %}
+<section class="empty"><h2>Nothing here yet</h2></section>
+{% else %}
+<ol class="plain needs">
+{% for r in rows %}
+<li id="job-{{ r.job_id }}">
+  <article>
+    <h2><a href="/jobs/{{ r.job_id }}">{{ r.company }} · {{ r.title }}</a></h2>
+    <p class="lede"><span class="badge">Fit {{ r.fit_score|int if r.fit_score else '–' }}</span> <span class="dim">{{ r.location or 'Location not listed' }}</span> {{ m.badge(r.stage) }}</p>
+    <p>{% if r.posting %}<a class="button" href="{{ r.posting }}" target="_blank" rel="noopener noreferrer">Open posting<span class="vh"> (new tab)</span> ↗</a>{% else %}<span class="dim">No posting link saved yet. Search the company's careers site for the title.</span>{% endif %}</p>
+  </article>
+</li>
+{% endfor %}
+</ol>
+{% endif %}
+</div>
+{% endblock %}
